@@ -1,0 +1,651 @@
+#include "msp430.h"
+#include "functions.h"
+#include "LCD.h"
+#include "ports.h"
+#include "macros.h"
+#include "strings.h"
+#include "wheels.h"
+#include "Timers.h"
+#include "switches.h"
+#include <string.h>
+
+// -------------------------
+// Global Variable Declarations
+// -------------------------
+volatile char slow_input_down;
+extern char display_line[4][11];
+extern char *display[4];
+unsigned char display_mode;
+extern volatile unsigned char display_changed;
+extern volatile unsigned char update_display;
+extern volatile unsigned int update_display_count;
+extern volatile unsigned int Time_Sequence;
+extern volatile char one_time;
+extern unsigned int test_value;
+extern unsigned int tmr_ms_count;
+
+char chosen_direction;
+char change;
+unsigned int wheel_move;
+unsigned int Last_Time_Sequence;
+unsigned int cycle_time;
+unsigned int time_change;
+extern unsigned int okay_to_look_at_switch1;
+extern unsigned int sw1_position;
+char forward;
+extern char transmit_state;
+extern unsigned int baud_toggle;
+volatile char Rx_display[SMALL_RING_SIZE];
+
+extern unsigned int event;
+extern unsigned int state;
+
+// IOT Command Strings
+volatile char stop_save_sett[] = "AT+SYSSTORE=0\r\n";
+volatile char update_conn_sett[] = "AT+CIPMUX=1\r\n";
+volatile char conf_server[]     = "AT+CIPSERVER=1,8080\r\n";
+volatile char SSID_access[]     = "AT+CWJAP?\r\n";
+volatile char IP_access[]       = "AT+CIFSR\r\n";
+volatile char check_okay[]      = "AT\r\n";
+volatile char pinging1[]        = "AT+PING=\"www.google.com\"\r\n";
+volatile char pinging2[]        = "AT+PING=\"www.ncsu.edu\"\r\n";
+char pin[] = "5050";
+
+// IOT Buffers
+volatile char IOT_Ring_Rx[LARGE_RING_SIZE];
+volatile char iot_TX_buf[LARGE_RING_SIZE];
+volatile char ssid_display[SSID_SIZE];
+volatile char ip_display1[SSID_SIZE];
+volatile char ip_display2[SSID_SIZE];
+volatile unsigned int tx_index;
+
+unsigned int command4_flag;
+unsigned int initialize_done;
+unsigned int run_time;
+unsigned int run_time_flag;
+volatile char commanding_send;
+
+extern unsigned int ADC_Left_Detect;
+extern unsigned int ADC_Right_Detect;
+extern unsigned int ADC_thumb;
+unsigned int on_line;
+extern unsigned int transmit_done;
+unsigned int clear_display;
+
+// IOT Timing
+extern unsigned int iot_on_time;
+unsigned int iot_start_count;
+
+// Movement and Parsing
+unsigned int response_parse;
+unsigned int movement;
+int Index_Trav;
+unsigned int setTime;
+
+// Misc
+char process_buffer[25];
+unsigned int displayclr;
+unsigned int following;
+char sheet;
+unsigned int ir_setting;
+unsigned int black_low = 500;
+unsigned int black_high = 600;
+unsigned int ir_first;
+
+unsigned int arch_counter;
+unsigned int archNext;
+unsigned int archState;
+unsigned int nextState;
+unsigned int motorDrain;
+unsigned int init_cmd_state;
+unsigned int direction;
+
+extern unsigned int FlagWait;
+extern unsigned int Waitcount;
+
+// -------------------------
+// Main Function
+// -------------------------
+void main(void) {
+  // Release GPIO pins from high-impedance mode
+  PM5CTL0 &= ~LOCKLPM5;
+
+  // Initialize all subsystems
+  Init_Ports();
+  Init_Clocks();
+  Init_Conditions();
+  Init_Timers();
+  Init_LCD();
+  Init_ADC();
+  Init_Serial_UCA0();
+  Init_Serial_UCA1();
+
+  Wheels_Stop();
+  int i;
+  // Clear display buffer
+  for ( i = 0; i < 4; i++) {
+    strcpy(display_line[i], "          ");
+  }
+  display_changed = TRUE;
+
+  // Begin UART transmission
+  USCI_A0_transmit();
+
+  // Initialize flags and movement settings
+  transmit_state = WAIT;
+  commanding_send = WAIT;
+  motor_off();
+  wheel_move = 0;
+  forward = TRUE;
+
+  okay_to_look_at_switch1 = 1;
+  sw1_position = 1;
+
+  iot_on_time = 0;
+  initialize_done = 0;
+  state = WAIT;
+
+  // Turn on IR LED
+  P2OUT |= IR_LED;
+
+  // -------------------------------
+  // Main Operating Loop
+  // -------------------------------
+  while (ALWAYS) {
+    Display_Process();       // Update LCD
+    P3OUT ^= TEST_PROBE;     // Toggle test probe for timing check
+
+    SaveMeFets();            // FET safety
+    IOTSTUFF();              // IOT commands + processing
+
+    if (displayclr == 1) {
+      Clr_Display();
+    }
+  }
+}
+void IOTSTUFF(void) {
+  // Local state for managing IOT initialization steps
+  static unsigned int init_step = 0;
+
+  // IOT Initialization Sequence
+  if (initialize_done == 0) {
+    if (iot_on_time < 15) {
+      if (iot_on_time <= 10) {
+        strcpy(display_line[0], "   IOT    ");
+        strcpy(display_line[1], "   OFF    ");
+      } else {
+        P3OUT |= IOT_EN;
+        strcpy(display_line[0], "   IOT    ");
+        strcpy(display_line[1], "   ON     ");
+        init_step = 1;
+      }
+      strcpy(display_line[2], "          ");
+      strcpy(display_line[3], "          ");
+      display_changed = TRUE;
+    } else if (iot_on_time < 30) {
+      Index_Trav = 1;
+    } else if (iot_on_time < 50) {
+      switch (init_step) {
+        case 1:
+          strcpy(display_line[3], "    1     ");
+          display_changed = TRUE;
+          if (iot_TX_buf[response_parse++] == '\r' && iot_TX_buf[response_parse-2] == 'P') {
+            strcpy(IOT_Ring_Rx, stop_save_sett);
+            UCA1IE |= UCTXIE;
+            init_step = 2;
+            response_parse = 0;
+            memset((char*)IOT_Ring_Rx, 0, LARGE_RING_SIZE);
+          }
+          break;
+
+        case 2:
+          strcpy(display_line[3], "    2     ");
+          display_changed = TRUE;
+          if (iot_TX_buf[response_parse++] == '\r' && iot_TX_buf[response_parse-2] == 'K') {
+            tx_index = 0;
+            strcpy(IOT_Ring_Rx, update_conn_sett);
+            UCA1IE |= UCTXIE;
+            init_step = 3;
+            response_parse = 0;
+          }
+          break;
+
+        case 3:
+          strcpy(display_line[3], "    3     ");
+          display_changed = TRUE;
+          if (iot_TX_buf[response_parse++] == '\r' && iot_TX_buf[response_parse-10] == 'X') {
+            tx_index = 0;
+            strcpy(IOT_Ring_Rx, conf_server);
+            UCA1IE |= UCTXIE;
+            init_step = 4;
+            response_parse = 0;
+          }
+          break;
+
+        case 4:
+          strcpy(display_line[3], "    4     ");
+          display_changed = TRUE;
+          if (iot_TX_buf[response_parse++] == '\r' && iot_TX_buf[response_parse + 23] == '8') {
+            tx_index = 0;
+            strcpy(IOT_Ring_Rx, SSID_access);
+            UCA1IE |= UCTXIE;
+            init_step = 5;
+            response_parse = 0;
+          }
+          break;
+
+        case 5:
+          strcpy(display_line[3], "    5     ");
+          memset(display_line[0], ' ', 10);
+          memset(display_line[1], ' ', 10);
+          memset(display_line[2], ' ', 10);
+          memset(display_line[3], ' ', 10);
+          display_changed = TRUE;
+          init_step = 6;
+          break;
+
+        case 6:
+          strcpy(display_line[3], "    6     ");
+          display_changed = TRUE;
+          if (iot_TX_buf[response_parse++] == '\r' && iot_TX_buf[response_parse-9] == ',') {
+            tx_index = 0;
+            strcpy(IOT_Ring_Rx, IP_access);
+            UCA1IE |= UCTXIE;
+            init_step = 7;
+            response_parse = 0;
+            command4_flag = 0;
+          }
+          break;
+
+        case 7:
+          strcpy(display_line[3], "    7     ");
+          display_changed = TRUE;
+          if (iot_TX_buf[response_parse++] == '\r' && iot_TX_buf[response_parse-8] == '"') {
+            tx_index = 0;
+            strcpy(IOT_Ring_Rx, check_okay);
+            UCA1IE |= UCTXIE;
+            init_step = 8;
+            response_parse = 0;
+            int i;
+            for ( i = 0; i < 4; i++) {
+              strcpy(display_line[i], "          ");
+            }
+            display_changed = TRUE;
+          }
+          break;
+
+        case 8:
+          strcpy(display_line[3], "    8     ");
+          strcpy(display_line[0], "  READY!  ");
+          display_changed = TRUE;
+          initialize_done = 1;
+          break;
+      }
+      if (response_parse > 31) response_parse = 0;
+      if (tx_index > 31) tx_index = 0;
+    }
+    return;
+  }
+
+  // ============================
+  // Post-initialization behavior
+  // ============================
+  DontKickMe();
+  Index_Trav = 0;
+
+  // Look for '^' command prefix
+  if (iot_TX_buf[response_parse++] == '^') {
+    // Validate PIN
+    if (strncmp((char*)&iot_TX_buf[response_parse], pin, 4) == 0) {
+      response_parse += 4;
+      char cmd = iot_TX_buf[response_parse];
+      char arg = iot_TX_buf[response_parse + 1];
+      setTime = arg - '0';
+
+      // Only act if not currently moving
+      if (!movement) {
+        switch (cmd) {
+                case 'F':
+                    commanding_send = FORWARDS;
+                    break;
+                case 'B':
+                    commanding_send = BACK;
+                    break;
+                case 'R':
+                    commanding_send = RIGHT;
+                    break;
+                case 'L':
+                    commanding_send = LEFT;
+                    break;
+                case 'S':
+                    commanding_send = WAIT;
+                    break;
+                case 'I':
+                    commanding_send = INTERCEPT;
+                    setTime = arg;
+                    init_cmd_state = 0;
+                    state = WAIT;
+                    ir_first = TRUE;
+                    break;
+                case 'A':
+                    commanding_send = ARRIVED;
+                    setTime = 10;
+                    sheet = arg;
+                    break;
+                case 'C':
+                    commanding_send = IRCONF;
+                    setTime = 10;
+                    ir_setting = arg - '0';
+                    break;
+                case 'e':
+                    commanding_send = EXIT;
+                    run_time_flag = 1;
+                    Off_Case();
+                    break;
+                case 's':
+                    commanding_send = SLOWRIGHT;
+                    run_time_flag = 1;
+                    Off_Case();
+                    archState = 1;
+                    arch_counter = 0;
+                    FlagWait = FALSE;
+                    Waitcount = 0;
+                    break;
+                case 'd':
+                    commanding_send = DIRECTION;
+                    direction = arg - '0';
+                    run_time_flag = 1;
+                    break;
+        }
+        run_time = 0;
+        int i;
+        for ( i = 0; i < 32; i++) {
+          iot_TX_buf[i] = 0;
+        }
+      }
+    }
+  }
+
+  if (response_parse > 31) response_parse = 0;
+
+  // Execute Commanding Action
+  char tempStr[10];
+  switch (commanding_send) {
+    case WAIT:
+      displayclr = 0;
+      motor_off();
+      if (run_time < 50) {
+        dispPrint(ssid_display, '1');
+        dispPrint("IP address", '2');
+        dispPrint(ip_display1, '3');
+        dispPrint(ip_display2, '4');
+      } else {
+        strcpy(display_line[1], " WAITDONE ");
+        strcpy(display_line[3], "         W");
+      }
+      display_changed = TRUE;
+      break;
+
+    case FORWARDS:
+      move_test(5);
+      sprintf(tempStr, "%sF", ip_display2);
+      dispPrint(tempStr, '4');
+      if (run_time > setTime) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      break;
+
+    case BACK:
+      move_test(6);
+      sprintf(tempStr, "%sB", ip_display2);
+      dispPrint(tempStr, '4');
+      if (run_time > setTime) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+        strcpy(display_line[0], "  BL STOP ");
+        strcpy(display_line[1], "D-DAY OVER");
+        display_changed = TRUE;
+      }
+      break;
+
+    case RIGHT:
+      motor_run_right();
+      sprintf(tempStr, "%sR", ip_display2);
+      dispPrint(tempStr, '4');
+      if (run_time >= setTime) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      break;
+
+    case LEFT:
+      motor_run_left();
+      sprintf(tempStr, "%sL", ip_display2);
+      dispPrint(tempStr, '4');
+      if (run_time >= setTime) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      break;
+
+    case INTERCEPT:
+      P6OUT ^= GRN_LED;
+      HexToBCD(ADC_Left_Detect);
+      adc_line(2, 2);
+      HexToBCD(ADC_Right_Detect);
+      adc_line(3, 2);
+      display_changed = TRUE;
+      initialMovementBL();
+      break;
+
+    case ARRIVED:
+      strcpy(display_line[0], "          ");
+      Display_complete();
+      if (run_time >= setTime) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      break;
+
+    case IRCONF:
+      strcpy(display_line[0], "IR Config ");
+      if (ir_first) {
+        ir_conf_display();
+        ir_first = FALSE;
+      }
+      if (run_time > 1) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      display_changed = TRUE;
+      break;
+
+    case EXIT:
+      new_forward();
+      sprintf(tempStr, "%se", ip_display2);
+      dispPrint(tempStr, '4');
+      if (run_time > setTime * 10) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      break;
+
+    case SLOWRIGHT:
+      semicirclert();
+      break;
+
+    case DIRECTION:
+      move_test(direction);
+      sprintf(tempStr, "%sd", ip_display2);
+      dispPrint(tempStr, '4');
+      if (run_time > setTime) {
+        commanding_send = WAIT;
+        movement = 0;
+        run_time_flag = 0;
+        motor_off();
+        run_time = 0;
+      }
+      break;
+
+    default: break;
+  }
+}
+
+void initialMovementBL(void) {
+  // Helper to clear display and return to WAIT state
+  void completeInitAndReset(void) {
+    for (int i = 0; i < 4; i++) {
+      strcpy(display_line[i], "          ");
+    }
+    display_changed = TRUE;
+    motor_off();
+    state = WAIT;
+  }
+
+  // Helper to check duration and either reset or continue to blackline
+  int checkDuration(unsigned int duration) {
+    if (run_time > duration) {
+      run_time_flag = 0;
+      motor_off();
+      run_time = 0;
+
+      if (init_cmd_state == 0) {
+        init_cmd_state++;
+        completeInitAndReset();
+      } else {
+        setTime = 'I';  // Continue to blackline tracking
+      }
+      return 1;
+    }
+    return 0;
+  }
+
+  switch (setTime) {
+    case '0':  // No movement
+      if (init_cmd_state == 0) {
+        init_cmd_state++;
+        completeInitAndReset();
+      } else {
+        setTime = 'I';
+      }
+      break;
+
+    case '1':  // FWD1
+      new_forward();
+      dispPrint("FWD1: 5", '1');
+      display_changed = TRUE;
+      checkDuration(FWD1_DURATION);
+      break;
+
+    case '2':  // FWD2
+      new_forward();
+      dispPrint("FWD2: 9", '1');
+      display_changed = TRUE;
+      checkDuration(FWD2_DURATION);
+      break;
+
+    case '3':  // BACK1
+      new_backward();
+      dispPrint("BACK1: 5", '1');
+      display_changed = TRUE;
+      checkDuration(BACK1_DURATION);
+      break;
+
+    case '4':  // BACK2
+      new_backward();
+      dispPrint("BACK2: 9", '1');
+      display_changed = TRUE;
+      checkDuration(BACK2_DURATION);
+      break;
+
+    case '5':  // 180 turn
+      new_left();
+      dispPrint("180", '1');
+      display_changed = TRUE;
+      checkDuration(S180_DURATION);
+      break;
+
+    case '6':  // LEFT1
+    case '7':  // LEFT2
+    case '8':  // RIGHT1
+    case '9':  // RIGHT2
+    {
+      int isLeft = (setTime == '6' || setTime == '7');
+      int isRight = (setTime == '8' || setTime == '9');
+
+      switch (init_cmd_state) {
+        case 0:
+          if (isLeft) {
+            new_left();
+            dispPrint(setTime == '6' ? "LEFT1 LEFT" : "LEFT2 LEFT", '1');
+          } else if (isRight) {
+            new_right();
+            dispPrint(setTime == '8' ? "RIGHT1 RIGHT" : "RIGHT2 RIGHT", '1');
+          }
+          display_changed = TRUE;
+
+          if (run_time > (isLeft ? (setTime == '6' ? LEFT1_DURATION_LEFT : LEFT2_DURATION_LEFT)
+                                 : (setTime == '8' ? RIGHT1_DURATION_RIGHT : RIGHT2_DURATION_RIGHT))) {
+            init_cmd_state++;
+            motor_off();
+            run_time = 0;
+          }
+          break;
+
+        case 1:
+          new_forward();
+          if (isLeft) {
+            dispPrint(setTime == '6' ? "LEFT1 FWD" : "LEFT2 FWD", '1');
+          } else if (isRight) {
+            dispPrint(setTime == '8' ? "RIGHT1 FWD" : "RIGHT2 FWD", '1');
+          }
+          display_changed = TRUE;
+
+          if (run_time > (isLeft ? (setTime == '6' ? LEFT1_DURATION_FWD : LEFT2_DURATION_FWD)
+                                 : (setTime == '8' ? RIGHT1_DURATION_FWD : RIGHT2_DURATION_FWD))) {
+            run_time_flag = 0;
+            motor_off();
+            run_time = 0;
+
+            if (init_cmd_state == 1) {
+              init_cmd_state++;
+              completeInitAndReset();
+            } else {
+              setTime = 'I';
+            }
+          }
+          break;
+      }
+      break;
+    }
+
+    case 'I':  // Begin blackline tracking
+      BlackLineOperations();
+      break;
+
+    default:
+      break;
+  }
+}

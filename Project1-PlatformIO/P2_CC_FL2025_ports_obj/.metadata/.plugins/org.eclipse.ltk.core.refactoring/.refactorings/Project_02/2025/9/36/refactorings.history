@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;Project_02/Compiled/Old/ports.obj&apos; to &apos;ports_old.obj&apos;" description="Rename resource &apos;ports.obj&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="Compiled/Old/ports.obj" name="ports_old.obj" stamp="1756933598987" updateReferences="true"/>
+</session>

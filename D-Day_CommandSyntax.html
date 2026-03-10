@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>D-Day_CommandSyntax.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="306-car-command-interface-guide">306 Car Command Interface Guide</h1>
+<p>This README describes the structure, usage, and behavior of commands used to control the ECE306 car project. The interface uses simple serial string commands to trigger movement or behavior.</p>
+<hr>
+<h2 id="general-command-format">General Command Format</h2>
+<p>Each command follows this format:</p>
+<pre class="hljs"><code><div>^&lt;4digitPIN&gt;&lt;Command_Letter&gt;&lt;Modifier#&gt;
+</div></code></pre>
+<ul>
+<li><code>^</code>: <strong>Required prefix</strong> for all commands.</li>
+<li><code>4digitPIN</code>: Security pin required for command execution. <strong>Current PIN: 3061</strong></li>
+<li><code>Command_Letter</code>: Character specifying which action to perform.</li>
+<li><code>Modifier#</code>: A single digit (0-9) used to adjust distance, direction, or variant of behavior.</li>
+</ul>
+<blockquote>
+<p>Example: <code>^3061F9</code> moves the car forward with maximum intensity.</p>
+</blockquote>
+<p>To change the required command pin (In <code>main.c</code>):</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">char</span> pin[] = <span class="hljs-string">"3061"</span>; <span class="hljs-comment">// Change this line in code</span>
+</div></code></pre>
+<hr>
+<h2 id="command-list">Command List</h2>
+<h3 id="basic-movement-commands">Basic Movement Commands</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Letter</th>
+<th>Description</th>
+<th>Modifier Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward</td>
+<td><code>F</code></td>
+<td>Move forward</td>
+<td>0 = tiny movement, 9 = max distance</td>
+</tr>
+<tr>
+<td>Back</td>
+<td><code>B</code></td>
+<td>Move backward</td>
+<td>0 = tiny movement, 9 = max distance</td>
+</tr>
+<tr>
+<td>Right</td>
+<td><code>R</code></td>
+<td>Turn right</td>
+<td>0-9 scale for rotation</td>
+</tr>
+<tr>
+<td>Left</td>
+<td><code>L</code></td>
+<td>Turn left</td>
+<td>0-9 scale for rotation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example (FORWARDS):</strong></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">case</span> FORWARDS:
+    move_test(<span class="hljs-number">5</span>); <span class="hljs-comment">// Move forward (5 = both wheels forward)</span>
+    <span class="hljs-comment">// Modifier# is used to control setTime, which affects distance</span>
+    <span class="hljs-keyword">if</span> (run_time &gt; setTime){
+        run_time_flag = <span class="hljs-number">0</span>;
+        motor_off();
+        run_time = <span class="hljs-number">0</span>;
+        commanding_send = WAIT;
+        movement = <span class="hljs-number">0</span>;
+    }
+    <span class="hljs-keyword">break</span>;
+</div></code></pre>
+<h3 id="specialized-commands">Specialized Commands</h3>
+<h4 id="a---arrived"><code>A</code> - ARRIVED</h4>
+<p>Used to indicate the car has reached a specific pad.</p>
+<pre class="hljs"><code><div>^3061A5 → Display &quot;Arrived at Pad 5&quot;
+</div></code></pre>
+<p>Modifier represents the pad number (0–9).</p>
+<h4 id="i---intercept-line-following-start"><code>I</code> - INTERCEPT (Line Following Start)</h4>
+<p>Starts the black line intercept logic after an initial movement (based on modifier).</p>
+<p>Each <code>setTime</code> triggers a different action in <code>initialMovementBL()</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>No movement before intercept begins</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Small forward movement before intercept</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Large forward movement before intercept</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Small reverse movement before intercept</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Large reverse movement before intercept</td>
+</tr>
+<tr>
+<td>5</td>
+<td>180-degree spin <strong>(SEE WARNING BELOW)</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Small left + forward</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Large left + forward</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Small right + forward</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Large right + forward</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example:</strong></p>
+<pre class="hljs"><code><div><span class="hljs-keyword">case</span> INTERCEPT:
+    HexToBCD(ADC_Left_Detect);
+    adc_line(<span class="hljs-number">2</span>,<span class="hljs-number">2</span>);
+    HexToBCD(ADC_Right_Detect);
+    adc_line(<span class="hljs-number">3</span>,<span class="hljs-number">2</span>);
+    display_changed = TRUE;
+    initialMovementBL();
+    <span class="hljs-keyword">break</span>;
+</div></code></pre>
+<h4 id="i---irconf"><code>i</code> - IRCONF</h4>
+<p>Displays or calculates black line IR detection thresholds. Modifier selects configuration method:</p>
+<table>
+<thead>
+<tr>
+<th>Modifier</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Use default hardcoded values (500–600)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Calculate thresholds from average sensor values</td>
+</tr>
+</tbody>
+</table>
+<pre class="hljs"><code><div><span class="hljs-keyword">case</span> <span class="hljs-number">0</span>:
+    black_low = <span class="hljs-number">500</span>;
+    black_high = <span class="hljs-number">600</span>;
+    dispPrint(<span class="hljs-string">"BL=500"</span>, <span class="hljs-string">'2'</span>);
+    dispPrint(<span class="hljs-string">"BL=600"</span>, <span class="hljs-string">'3'</span>);
+    <span class="hljs-keyword">break</span>;
+<span class="hljs-keyword">case</span> <span class="hljs-number">1</span>:
+    black_low = (ADC_Left_Detect+ADC_Right_Detect)/<span class="hljs-number">2</span> - <span class="hljs-number">50</span>;
+    black_high = (ADC_Left_Detect+ADC_Right_Detect)/<span class="hljs-number">2</span> + <span class="hljs-number">50</span>;
+    <span class="hljs-comment">// Values are printed but not used in line logic</span>
+    <span class="hljs-keyword">break</span>;
+</div></code></pre>
+<h4 id="e---exit"><code>e</code> - EXIT</h4>
+<p>Sends the car away from the line-following course (e.g., end of run).</p>
+<ul>
+<li>Modifier 9 is recommended to go far off the course.</li>
+<li>Code multiplies <code>setTime</code> by 10 for longer duration.</li>
+</ul>
+<pre class="hljs"><code><div><span class="hljs-keyword">case</span> EXIT:
+    new_forward();
+    <span class="hljs-keyword">if</span> (run_time &gt; setTime*<span class="hljs-number">10</span>){
+        motor_off();
+        commanding_send = WAIT;
+    }
+    <span class="hljs-keyword">break</span>;
+</div></code></pre>
+<h4 id="s---slowright--arch"><code>s</code> - SLOWRIGHT / ARCH</h4>
+<p>Used for a complex motion sequence to align with the track after Pad 8. Modifier is ignored.
+Hardcoded durations control each movement in a state machine:</p>
+<pre class="hljs"><code><div><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">arch_movement</span><span class="hljs-params">(<span class="hljs-keyword">void</span>)</span></span>{
+    <span class="hljs-keyword">case</span> <span class="hljs-number">1</span>: <span class="hljs-comment">// FORWARD #1</span>
+        <span class="hljs-keyword">if</span>(arch_counter &gt; <span class="hljs-number">20</span> * <span class="hljs-number">2.4</span>){ <span class="hljs-comment">// 2.4 sec</span>
+            Off_Case();
+            archState = <span class="hljs-number">0</span>;
+            nextState = <span class="hljs-number">2</span>;
+        }
+    <span class="hljs-comment">// Other states follow a similar wait → move pattern</span>
+}
+</div></code></pre>
+<h4 id="d---direction"><code>d</code> - DIRECTION</h4>
+<p>Created for debug purposes. Modifier# determines movement direction, NOT movement duration. Movement Duration is always set using the <code>setTime</code> variable. This was NOT in the original D-Day code. This was added recently for debugging unexpected movmement issues.</p>
+<pre class="hljs"><code><div><span class="hljs-keyword">case</span> <span class="hljs-string">'d'</span>:
+    direction = (<span class="hljs-keyword">int</span>)iot_TX_buf[response_parse+<span class="hljs-number">1</span>] - <span class="hljs-string">'0'</span>;
+    setTime = <span class="hljs-number">10</span>; <span class="hljs-comment">// All movements last 10s</span>
+    commanding_send = DIRECTION;
+</div></code></pre>
+<hr>
+<h2 id="macro-to-character-map">Macro to Character Map</h2>
+<table>
+<thead>
+<tr>
+<th>Macro</th>
+<th>Character</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FORWARDS</td>
+<td><code>F</code></td>
+<td>Forward</td>
+</tr>
+<tr>
+<td>BACK</td>
+<td><code>B</code></td>
+<td>Backward</td>
+</tr>
+<tr>
+<td>RIGHT</td>
+<td><code>R</code></td>
+<td>Turn right</td>
+</tr>
+<tr>
+<td>LEFT</td>
+<td><code>L</code></td>
+<td>Turn left</td>
+</tr>
+<tr>
+<td>INTERCEPT</td>
+<td><code>I</code></td>
+<td>Black line intercept</td>
+</tr>
+<tr>
+<td>ARRIVED</td>
+<td><code>A</code></td>
+<td>Display arrival pad</td>
+</tr>
+<tr>
+<td>IRCONF</td>
+<td><code>i</code></td>
+<td>IR display/test config</td>
+</tr>
+<tr>
+<td>EXIT</td>
+<td><code>e</code></td>
+<td>Drive far away from track</td>
+</tr>
+<tr>
+<td>SLOWRIGHT</td>
+<td><code>s</code></td>
+<td>ARCH pad maneuver (<code>modificaton#</code> is ignored)</td>
+</tr>
+<tr>
+<td>DIRECTION</td>
+<td><code>d</code></td>
+<td>Debug custom motor path</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="notes--tips">Notes &amp; Tips</h2>
+<ul>
+<li>Always start commands with <code>^</code></li>
+<li>You won’t see the car move with modifier <code>0</code> on most motion commands</li>
+<li>Use <code>d</code> (DIRECTION) to manually verify directions and motor behavior. Only meant to be used for debugging, not D-Day</li>
+<li>Avoid <code>I5</code> unless IR intercept spin direction is corrected</li>
+<li>ARCH (<code>s</code>) and IRCONF (<code>i</code>) are timing/state based; their modifier is not critical or is ignored</li>
+</ul>
+<hr>
+<h2 id="special-notes--warnings">Special Notes &amp; Warnings</h2>
+<ul>
+<li>
+<p><strong>180 Spin in INTERCEPT (Modifier 5):</strong> Currently spins the car in the wrong direction. Instead of aligning with the circle leg of the track, it turns into the line and follows it backwards. Use with caution, and only after modifying the spin direction logic post-black line detection.</p>
+</li>
+<li>
+<p><strong>DIRECTION Command:</strong> This command was introduced solely for debugging. It is not part of the original D-Day sequence. The <code>modifier#</code> specifies which movement pattern to use, but <strong>the movement time is always hardcoded to 10 seconds via <code>setTime</code></strong>. Useful for troubleshooting unexpected direction behavior.</p>
+</li>
+<li>
+<p><strong>IRCONF Values Ignored:</strong> While the IRCONF command lets you set <code>black_low</code> and <code>black_high</code> thresholds (either to defaults or sampled), these values are not used in the actual IR line-following logic. The original hardcoded values performed well enough in practice.</p>
+</li>
+<li>
+<p><strong>EXIT Command Usage:</strong> Although any modifier value can be used, the intention of the <code>EXIT</code> command is to move far away from the line-following area after completing a run. Therefore, high values like <code>^3061e9</code> are recommended.</p>
+</li>
+</ul>
+
+</body>
+</html>

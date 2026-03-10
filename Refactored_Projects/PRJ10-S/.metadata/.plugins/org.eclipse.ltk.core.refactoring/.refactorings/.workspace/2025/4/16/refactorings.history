@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;PRJ9Final&apos; to &apos;PRJ10&apos;" description="Rename resource &apos;PRJ9Final&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="/PRJ9Final" name="PRJ10" stamp="1745090793016" updateReferences="true"/>
+</session>

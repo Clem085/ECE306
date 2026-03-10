@@ -1,0 +1,346 @@
+#include  "msp430.h"
+#include  "functions.h"
+#include  "LCD.h"
+#include  "ports.h"
+#include  "macros.h"
+#include  "wheels.h"
+
+//------------------------------------------------------------------------------
+// Global Variables
+//------------------------------------------------------------------------------
+volatile char slow_input_down;
+extern char display_line[4][11];
+extern char *display[4];
+unsigned char display_mode;
+extern volatile unsigned char display_changed;
+extern volatile unsigned char update_display;
+extern volatile unsigned int update_display_count;
+extern volatile unsigned int Time_Sequence;
+extern volatile char one_time;
+extern unsigned int test_value;
+
+unsigned int Last_Time_Sequence;
+unsigned int cycle_time;
+unsigned int time_change;
+char chosen_direction;
+char change;
+unsigned int following = 0;
+
+unsigned int state;
+unsigned int event;
+unsigned int delay_start;
+unsigned int right_motor_count;
+unsigned int left_motor_count;
+unsigned int segment_count;
+unsigned int cir_count;
+unsigned int tri_count;
+
+//------------------------------------------------------------------------------
+// Function Prototypes
+//------------------------------------------------------------------------------
+void Carlson_StateMachine(void);
+void Run_Straight(void);
+void Run_Circle(void);
+void Run_Figure_Eight(void);
+void Run_Triangle(void);
+
+void wait_case(void);
+void start_case(void);
+void run_case(void);
+void end_case(void);
+void run_case_circle_counterclkw(void);
+void run_case_circle_clkw(void);
+void run_case_triangle_turn(void);
+
+void Wheels_Stop(void);
+void Wheels_Forward(void);
+
+//------------------------------------------------------------------------------
+// Run_Straight - Straight movement FSM
+//------------------------------------------------------------------------------
+void Run_Straight(void) {
+  switch(state) {
+    case WAIT:
+      wait_case(); break;
+
+    case START:
+      start_case(); break;
+
+    case RUN:
+      run_case(); break;
+
+    case END:
+      end_case(); break;
+
+    default: break;
+  }
+}
+
+//------------------------------------------------------------------------------
+// Run_Circle - Counterclockwise circle FSM
+//------------------------------------------------------------------------------
+void Run_Circle(void) {
+  switch(state) {
+    case WAIT:
+      wait_case(); break;
+
+    case START:
+      start_case(); break;
+
+    case RUN:
+      run_case_circle_counterclkw(); break;
+
+    case END:
+      end_case(); break;
+
+    default: break;
+  }
+}
+
+//------------------------------------------------------------------------------
+// Run_Figure_Eight - Executes two circles in different directions
+//------------------------------------------------------------------------------
+void Run_Figure_Eight(void) {
+  switch(state) {
+    case WAIT:
+      wait_case(); break;
+
+    case START:
+      start_case(); break;
+
+    case RUN:
+      if (cir_count == 0) {
+        run_case_circle_counterclkw();  // First half: counterclockwise
+      } else {
+        run_case_circle_clkw();         // Second half: clockwise
+      }
+      break;
+
+    case END:
+      if (cir_count == 0) {
+        state = START;
+        cir_count++;                    // Switch to second loop
+      } else {
+        end_case();                     // Finish figure eight
+        cir_count = 0;
+      }
+      break;
+
+    default: break;
+  }
+}
+
+//------------------------------------------------------------------------------
+// Run_Triangle - Executes a triangle path alternating forward and turning
+//------------------------------------------------------------------------------
+void Run_Triangle(void) {
+  switch(state) {
+    case WAIT:
+      wait_case(); break;
+
+    case START:
+      start_case(); break;
+
+    case RUN:
+      if (tri_count % 2 == 0) {
+        run_case();                     // Forward movement
+      } else {
+        run_case_triangle_turn();       // Turn segment
+      }
+      break;
+
+    case END:
+      if (tri_count == 9) {
+        end_case();                     // Done after 3 sides + 3 turns
+        tri_count = 0;
+      } else {
+        state = START;
+        tri_count++;
+      }
+      break;
+
+    default: break;
+  }
+}
+
+//------------------------------------------------------------------------------
+// wait_case - Delays before START state
+//------------------------------------------------------------------------------
+void wait_case(void) {
+  if (time_change) {
+    time_change = 0;
+    if (delay_start++ >= WAITING2START) {
+      delay_start = 0;
+      state = START;
+    }
+  }
+}
+
+//------------------------------------------------------------------------------
+// start_case - Initializes all counters and starts both wheels
+//------------------------------------------------------------------------------
+void start_case(void) {
+  cycle_time = 0;
+  right_motor_count = 0;
+  left_motor_count = 0;
+  segment_count = 0;
+  Wheels_Forward();     // Enable both wheels forward
+  state = RUN;
+}
+
+//------------------------------------------------------------------------------
+// run_case - Straight line motion control FSM
+//------------------------------------------------------------------------------
+void run_case(void) {
+  if (time_change) {
+    time_change = 0;
+
+    if (segment_count <= TRAVEL_DISTANCE) {
+      if (right_motor_count++ >= RIGHT_COUNT_TIME) {
+        P6OUT &= ~R_FORWARD;
+      }
+      if (left_motor_count++ >= LEFT_COUNT_TIME) {
+        P6OUT &= ~L_FORWARD;
+      }
+
+      if (cycle_time >= WHEEL_COUNT_TIME) {
+        cycle_time = 0;
+        right_motor_count = 0;
+        left_motor_count = 0;
+        segment_count++;
+        Wheels_Forward();
+      }
+    } else {
+      state = END;
+    }
+  }
+}
+
+//------------------------------------------------------------------------------
+// run_case_circle_counterclkw - Motion for counterclockwise circle
+//------------------------------------------------------------------------------
+void run_case_circle_counterclkw(void) {
+  if (time_change) {
+    time_change = 0;
+
+    if (segment_count <= CIRCLE_TRAVEL_DISTANCE) {
+      if (right_motor_count++ >= COUNTERCLKW_RIGHT_COUNT_TIME) {
+        P6OUT &= ~R_FORWARD;
+      }
+      if (left_motor_count++ >= COUNTERCLKW_LEFT_COUNT_TIME) {
+        P6OUT &= ~L_FORWARD;
+      }
+
+      if (cycle_time >= WHEEL_COUNT_TIME) {
+        cycle_time = 0;
+        right_motor_count = 0;
+        left_motor_count = 0;
+        segment_count++;
+        Wheels_Forward();
+      }
+    } else {
+      state = END;
+    }
+  }
+}
+
+//------------------------------------------------------------------------------
+// run_case_circle_clkw - Motion for clockwise circle
+//------------------------------------------------------------------------------
+void run_case_circle_clkw(void) {
+  if (time_change) {
+    time_change = 0;
+
+    if (segment_count <= CIRCLE_TRAVEL_DISTANCE) {
+      if (right_motor_count++ >= CLKW_RIGHT_COUNT_TIME) {
+        P6OUT &= ~R_FORWARD;
+      }
+      if (left_motor_count++ >= CLKW_LEFT_COUNT_TIME) {
+        P6OUT &= ~L_FORWARD;
+      }
+
+      if (cycle_time >= WHEEL_COUNT_TIME) {
+        cycle_time = 0;
+        right_motor_count = 0;
+        left_motor_count = 0;
+        segment_count++;
+        Wheels_Forward();
+      }
+    } else {
+      state = END;
+    }
+  }
+}
+
+//------------------------------------------------------------------------------
+// run_case_triangle_turn - Executes triangle turning segment
+//------------------------------------------------------------------------------
+void run_case_triangle_turn(void) {
+  if (time_change) {
+    time_change = 0;
+
+    if (segment_count <= TRIANGLE_TURN_DISTANCE) {
+      if (right_motor_count++ >= TRITURN_RIGHT_COUNT_TIME) {
+        P6OUT &= ~R_FORWARD;
+      }
+      if (left_motor_count++ >= TRITURN_LEFT_COUNT_TIME) {
+        P6OUT &= ~L_FORWARD;
+      }
+
+      if (cycle_time >= WHEEL_COUNT_TIME) {
+        cycle_time = 0;
+        right_motor_count = 0;
+        left_motor_count = 0;
+        segment_count++;
+        Wheels_Forward();
+      }
+    } else {
+      state = END;
+    }
+  }
+}
+
+//------------------------------------------------------------------------------
+// end_case - Finalize the current motion sequence and reset state
+//------------------------------------------------------------------------------
+void end_case(void) {
+  Wheels_Stop();
+  state = WAIT;
+  event = NONE;
+}
+
+//------------------------------------------------------------------------------
+// BlackLineStateMachine - Black line following FSM controller
+//------------------------------------------------------------------------------
+void BlackLineStateMachine(void) {
+  following = 1; // Enable line-following logic
+
+  switch (state) {
+    case WAIT:
+      Off_Case();         // Ensure all motors are stopped
+      state = START;      // Begin blackline logic
+      break;
+
+    case START:
+      start_movement();   // Begin movement towards black line
+      break;
+
+    case DETECTED:
+      detect_movement();  // Line was detected, respond accordingly
+      break;
+
+    case SPIN:
+      spinning_movement(); // Search for black line (if lost)
+      break;
+
+    case TRACKWAIT:
+      track_wait();       // Brief wait before tracking
+      break;
+
+    case TRACK:
+      tracking_movement(); // Main blackline following behavior
+      break;
+
+    default: break;
+  }
+}

@@ -1,0 +1,72 @@
+[
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/ADC.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Display.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/IOT.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Serial.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/clocks.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/init.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/led.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/main.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/ports.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/shapes.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/switches.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/switchesISR.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/systems.c"
+   },
+   {
+      "directory" : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/Debug",
+      "command"   : "clang++ -I\"C:/ti/ccs2001/ccs/ccs_base/msp430/include\" -I\"C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C\" -I\"C:/ti/ccs2001/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include\" -D__MSP430FR2355__ -D_FRWP_ENABLE -D_INFO_FRWP_ENABLE -xc",
+      "file"      : "C:/Users/consa/Downloads/Programming/MSP430-ECE306/Refactored_Projects/PRJ9C-S/PRJ9C/wheels.c"
+   }
+]

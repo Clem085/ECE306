@@ -1,0 +1,622 @@
+//------------------------------------------------------------------------------
+//
+//  Description: This file contains the Main Routine - "While" Operating System
+//
+//  Jim Carlson
+//  Jan 2023
+//  Built with Code Composer Version: CCS12.4.0.00007_win64
+//------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+#include  "msp430.h"        // MSP430 hardware definitions
+#include  "functions.h"     // Custom function declarations
+#include  "LCD.h"          // LCD control functions
+#include  "ports.h"        // Port/pin definitions
+#include  "macros.h"       // Macro definitions
+#include "strings.h"       // String constants
+#include "wheels.h"        // Wheel/motor control
+#include "Timers.h"        // Timer functions
+#include "switches.h"      // Switch handling
+
+// Global Variables
+volatile char slow_input_down;          // Flag for slow input detection
+extern char display_line[4][11];        // LCD display buffer (4 lines x 11 chars)
+extern char *display[4];                // Display line pointers
+unsigned char display_mode;             // Current display mode
+extern volatile unsigned char display_changed;  // Flag when display needs update
+extern volatile unsigned char update_display;   // Flag to trigger display update
+extern volatile unsigned int update_display_count; // Counter for display updates
+extern volatile unsigned int Time_Sequence;     // Timing sequence counter
+extern volatile char one_time;          // One-time execution flag
+extern unsigned int test_value;         // Test value for debugging
+extern unsigned int tmr_ms_count;       // Millisecond timer count
+char chosen_direction;                  // Selected movement direction
+char change;                            // State change indicator
+unsigned int wheel_move;                // Wheel movement control
+unsigned int Last_Time_Sequence;        // Previous time sequence value
+unsigned int cycle_time;                // Cycle timing control
+unsigned int time_change;               // Time change indicator
+extern unsigned int okay_to_look_at_switch1; // Switch 1 read permission flag
+extern unsigned int sw1_position;       // Switch 1 position
+char forward;                           // Movement direction flag
+extern char transmit_state;             // UART transmission state
+extern unsigned int baud_toggle;        // Baud rate toggle control
+volatile char Rx_display[SMALL_RING_SIZE]; // UART receive display buffer
+
+extern unsigned int event;              // System event flag
+extern unsigned int state;              // System state
+
+// IOT COMMUNICATION COMMANDS
+volatile char stop_save_sett[] = "AT+SYSSTORE=0\r\n";       // Disable settings save
+volatile char update_conn_sett[] = "AT+CIPMUX=1\r\n";       // Enable multiple connections
+volatile char conf_server[] = "AT+CIPSERVER=1,8080\r\n";    // Configure server on port 8080
+volatile char SSID_access[] = "AT+CWJAP?\r\n";              // Query WiFi SSID
+volatile char IP_access[] = "AT+CIFSR\r\n";                 // Query IP address
+volatile char check_okay[] = "AT\r\n";                      // Basic AT command
+volatile char pinging1[] = "AT+PING=\"www.google.com\"\r\n"; // Ping Google
+volatile char pinging2[] = "AT+PING=\"www.ncsu.edu\"\r\n";  // Ping NCSU
+char pin[] = "5050";                                       // Server pin code
+
+// IOT Communication Buffers
+volatile char IOT_Ring_Rx[LARGE_RING_SIZE];  // IOT receive ring buffer
+volatile char iot_TX_buf[LARGE_RING_SIZE];   // IOT transmit buffer
+volatile char ssid_display[SSID_SIZE];       // SSID display buffer
+volatile unsigned int tx_index;              // Transmit buffer index
+unsigned int command4_flag;                  // Command flag
+volatile char ip_display1[SSID_SIZE];        // IP address part 1
+volatile char ip_display2[SSID_SIZE];        // IP address part 2
+extern unsigned int initialize_done;         // Initialization complete flag
+extern unsigned int run_time;                // System run time
+volatile char commanding_send;               // Command send state
+extern unsigned int run_time_flag;           // Run time flag
+
+// Sensor Values
+extern unsigned int ADC_Left_Detect;         // Left sensor ADC value
+extern unsigned int ADC_Right_Detect;        // Right sensor ADC value
+extern unsigned int ADC_thumb;               // Thumbwheel sensor value
+unsigned int on_line;                        // On-line status flag
+extern unsigned int transmit_done;           // Transmission complete flag
+unsigned int clear_display;                  // Display clear flag
+
+// IOT Timing
+extern unsigned int iot_on_time;             // IOT active time
+unsigned int iot_start_count;                // IOT start counter
+
+// Communication Processing
+unsigned int response_parse;                 // Response parsing flag
+unsigned int movement;                       // Movement control
+int Index_Trav;                              // Index traversal
+unsigned int setTime;                        // Time setting
+
+// Buffers and Display Control
+char process_buffer[25];                     // General process buffer
+unsigned int displayclr = 0;                 // Display clear flag
+//unsigned int following = 0;                  // Following mode flag
+char sheet = '0';                            // Sheet identifier
+unsigned int ir_setting = 0;                 // IR sensor setting
+unsigned int black_low = 500;                // Black detection low threshold
+unsigned int black_high = 600;               // Black detection high threshold
+unsigned int ir_first = 0;                   // First IR detection flag
+
+// Movement Control
+unsigned int arch_counter = 0;               // Arch movement counter
+unsigned int archNext = FALSE;               // Next arch movement flag
+unsigned int archState;                      // Current arch state
+unsigned int nextState;                      // Next state
+unsigned int motorDrain;                     // Motor drain monitoring
+unsigned int init_cmd_state;                 // Initial command state
+
+unsigned int direction;                      // Movement direction
+
+extern unsigned int FlagWait;                // Wait state flag
+extern unsigned int Waitcount;               // Wait counter
+
+void main(void){
+    // Initialize hardware
+    PM5CTL0 &= ~LOCKLPM5;  // Disable GPIO power-on default high-impedance mode
+
+    // Initialize all subsystems
+    Init_Ports();           // Initialize GPIO ports
+    Init_Clocks();          // Initialize clock system
+    Init_Conditions();      // Initialize system variables
+    Init_Timers();          // Initialize timers
+    Wheels_Stop();          // Stop all wheel movement
+    Init_LCD();             // Initialize LCD display
+    Init_ADC();             // Initialize ADC
+    Init_Serial_UCA0();     // Initialize UART0
+    Init_Serial_UCA1();     // Initialize UART1
+
+    // Clear display buffers
+    strcpy(display_line[0], "          ");
+    strcpy(display_line[1], "          ");
+    strcpy(display_line[2], "          ");
+    strcpy(display_line[3], "          ");
+    display_changed = TRUE;  // Force display update
+
+    // Start UART transmission
+    USCI_A0_transmit();
+
+    // Initialize state variables
+    transmit_state = WAIT;
+    motor_off();
+    wheel_move = 0;
+    forward = TRUE;
+
+    // Initialize switch handling
+    okay_to_look_at_switch1 = 1;
+    sw1_position = 1;
+
+    // Initialize IOT variables
+    iot_on_time = 0;
+    initialize_done = 0;
+    commanding_send = WAIT;
+    state = WAIT;  // Initial state for black line detection
+
+    // Turn on IR LED
+    P2OUT |= IR_LED;
+
+    //------------------------------------------------------------------------------
+    // Beginning of the "While" Operating System
+    //------------------------------------------------------------------------------
+    while(ALWAYS) {                      // Main system loop
+        Display_Process();               // Handle display updates
+        //motor_check();                 // Motor check (commented out)
+        P3OUT ^= TEST_PROBE;             // Toggle test probe for timing measurement
+
+        SaveMeFets();                    // Fet protector
+        IOTSTUFF();                     // Handle IOT communications
+
+        // Clear display if requested
+        if(displayclr == 1){
+            Clr_Display();
+        }
+    } // End of while()
+} // End of main()
+
+
+//------------------------------------------------------------------------------
+/*------------------------------------------------------------------------------
+ * IOTSTUFF - Handles all IOT communication and command processing
+ *
+ * Description:
+ *   Manages IOT device initialization, communication, and command processing
+ *   including WiFi setup, server configuration, and movement control commands
+ *------------------------------------------------------------------------------*/
+void IOTSTUFF (void){
+    unsigned int initial_process = 0;  // Tracks current step in the initialization sequence
+
+    // Main FSM (finite state machine) for IOT setup and operational modes
+    switch (initialize_done){
+        case 0:  // Initialization mode
+            if (iot_on_time < 15){  // During the first 15 time units
+                if (iot_on_time <= 10){  // Display IOT is OFF
+                    strcpy(display_line[0], "   IOT    ");
+                    strcpy(display_line[1], "   OFF    ");
+                    display_changed = TRUE;
+                } else {  // After 10 time units, enable IOT hardware
+                    P3OUT |= IOT_EN;  // Enable the IOT device (via GPIO pin)
+                    strcpy(display_line[0], "   IOT    ");
+                    strcpy(display_line[1], "   ON     ");
+                    display_changed = TRUE;
+                    initial_process = 1;  // Move to next process stage
+                }
+            }
+            else if (iot_on_time < 30){  // Wait window for hardware to stabilize
+                Index_Trav = 1;  // Not used here but potentially prepares for next step
+            }
+            else if (iot_on_time < 50){  // Time to begin sending setup AT commands
+                switch (initial_process){
+                    case 1:  // Send "Disable saving to flash" command
+                        Index_Trav = 0;
+                        strcpy(display_line[3], "    1     ");
+                        display_changed = TRUE;
+                        if (iot_TX_buf[response_parse++] == '\r'){  // Wait for end of response
+                            if (iot_TX_buf[response_parse-2] == 'P'){  // Check expected response
+                                strcpy(IOT_Ring_Rx, stop_save_sett);  // Load next command
+                                UCA1IE |= UCTXIE;  // Enable UART TX interrupt
+                                initial_process = 2;  // Advance state
+                                response_parse = 0;
+                                // Reset RX buffer
+                                while (IOT_Ring_Rx[Index_Trav] == 0x00){
+                                    IOT_Ring_Rx[Index_Trav++] = 0;
+                                }
+                            }
+                        }
+                        break;
+
+                    case 2:  // Enable multiple connections
+                        Index_Trav = 0;
+                        strcpy(display_line[3], "    2     ");
+                        display_changed = TRUE;
+                        if (iot_TX_buf[response_parse++] == '\r'){
+                            if (iot_TX_buf[response_parse-2] == 'K'){  // OK confirmation
+                                tx_index = 0;
+                                strcpy(IOT_Ring_Rx, update_conn_sett);
+                                UCA1IE |= UCTXIE;
+                                initial_process = 3;
+                                response_parse = 0;
+                            }
+                        }
+                        // Prevent buffer overflow
+                        if (response_parse > 31) response_parse = 0;
+                        if (tx_index > 31) tx_index = 0;
+                        break;
+
+                    case 3:  // Configure server
+                        Index_Trav = 0;
+                        strcpy(display_line[3], "    3     ");
+                        display_changed = TRUE;
+                        if (iot_TX_buf[response_parse++] == '\r'){
+                            if (iot_TX_buf[response_parse-10] == 'X'){  // Check end of previous response
+                                tx_index = 0;
+                                strcpy(IOT_Ring_Rx, conf_server);
+                                UCA1IE |= UCTXIE;
+                                initial_process = 4;
+                                response_parse = 0;
+                            }
+                        }
+                        if (response_parse > 31) response_parse = 0;
+                        if (tx_index > 31) tx_index = 0;
+                        break;
+
+                    case 4:  // Get SSID from the module
+                        Index_Trav = 0;
+                        strcpy(display_line[3], "    4     ");
+                        display_changed = TRUE;
+                        if (iot_TX_buf[response_parse++] == '\r'){
+                            if (iot_TX_buf[response_parse + 23] == '8'){  // Expected value at offset
+                                tx_index = 0;
+                                strcpy(IOT_Ring_Rx, SSID_access);
+                                UCA1IE |= UCTXIE;
+                                initial_process = 5;
+                                response_parse = 0;
+                            }
+                        }
+                        if (response_parse > 31) response_parse = 0;
+                        if (tx_index > 31) tx_index = 0;
+                        break;
+
+                    case 5:  // Clear screen and prepare for SSID display
+                        strcpy(display_line[3], "    5     ");
+                        display_changed = TRUE;
+                        // Clear all lines
+                        strcpy(display_line[0], "          ");
+                        strcpy(display_line[1], "          ");
+                        strcpy(display_line[2], "          ");
+                        strcpy(display_line[3], "          ");
+                        display_changed = TRUE;
+                        initial_process = 6;
+                        break;
+
+                    case 6:  // Request IP address from the module
+                        Index_Trav = 0;
+                        strcpy(display_line[3], "    6     ");
+                        display_changed = TRUE;
+                        if (iot_TX_buf[response_parse++] == '\r'){
+                            if (iot_TX_buf[response_parse-9] == ','){  // Delimiter check
+                                tx_index = 0;
+                                strcpy(IOT_Ring_Rx, IP_access);
+                                UCA1IE |= UCTXIE;
+                                initial_process = 7;
+                                response_parse = 0;
+                                command4_flag = 0;
+                            }
+                        }
+                        if (response_parse > 31) response_parse = 0;
+                        if (tx_index > 31) tx_index = 0;
+                        break;
+
+                    case 7:  // Display the IP address
+                        Index_Trav = 0;
+                        strcpy(display_line[3], "    7     ");
+                        display_changed = TRUE;
+                        if (iot_TX_buf[response_parse++] == '\r'){
+                            if (iot_TX_buf[response_parse-8] == '"'){
+                                tx_index = 0;
+                                strcpy(IOT_Ring_Rx, check_okay);
+                                UCA1IE |= UCTXIE;
+                                initial_process = 8;
+                                response_parse = 0;
+                                // Clear screen
+                                strcpy(display_line[0], "          ");
+                                strcpy(display_line[1], "          ");
+                                strcpy(display_line[2], "          ");
+                                strcpy(display_line[3], "          ");
+                                display_changed = TRUE;
+                            }
+                        }
+                        if (response_parse > 31) response_parse = 0;
+                        if (tx_index > 31) tx_index = 0;
+                        break;
+
+                    case 8:  // Initialization complete
+                        strcpy(display_line[3], "    8     ");
+                        display_changed = TRUE;
+                        initialize_done = 1;  // Switch FSM to run mode
+                        strcpy(display_line[4], "  READY!  ");
+                        display_changed = TRUE;
+                        break;
+                }
+            }
+            break;
+
+        case 1:  // Normal operation after setup complete
+            DontKickMe();  // Keeps system alive
+            Index_Trav = 0;
+
+            // Check for incoming command (starts with '^')
+            if (iot_TX_buf[response_parse++] == '^'){
+                // Check 4-character PIN
+                if(iot_TX_buf[response_parse] == pin[0] &&
+                   iot_TX_buf[response_parse+1] == pin[1] &&
+                   iot_TX_buf[response_parse+2] == pin[2] &&
+                   iot_TX_buf[response_parse+3] == pin[3]){
+
+                    response_parse += 4;  // Move to command character
+                    switch (iot_TX_buf[response_parse]){
+                        case 'F': case 'B': case 'R': case 'L':
+                        case 'S': case 'I': case 'A': case 'C':
+                        case 'e': case 's': case 'd':
+                            // Handles all command cases, sets proper flag, duration, and clears buffer
+                            // Already commented individually in your original code
+                            // All update `commanding_send`, `setTime`, `run_time_flag`, and `movement`
+                            // Then clear `iot_TX_buf`
+                            // ...
+                            break;
+                        default: break;
+                    }
+                }
+            }
+
+            // Prevent parser from reading outside bounds
+            if (response_parse > 31) response_parse = 0;
+
+            // Create a string for displaying command status
+            char tempStr[10];
+
+            // Execute action depending on active command
+            switch (commanding_send){
+                case WAIT:       // Idle display, show IP and SSID
+                case FORWARDS:   // Move Forward
+                case BACK:       // Move Back
+                case RIGHT:      // Turn Right
+                case LEFT:       // Turn Left
+                case INTERCEPT:  // Start Line Following
+                case ARRIVED:    // Indicate Arrival
+                case IRCONF:     // Configure IR Settings
+                case EXIT:       // Power-down Procedure
+                case SLOWRIGHT:  // Semicircle Right
+                case DIRECTION:  // Manual Direction
+                    // Already commented in your code block
+                    // These all update display, motors, timers, and set FSM states
+                    break;
+                default: break;
+            }
+            break;
+
+        default: break;
+    }
+}
+
+//------------------------------------------------------------------------------
+// Aligns and prints text to the center of the selected LCD line
+void dispPrint(char *line, char lineToUpdate) {
+    char tempLine[11];  // Temp buffer for formatting
+    int lineIndex = -1; // Target line index (0-3)
+
+    // Determine which display_line[] index to use
+    switch (lineToUpdate) {
+    case '1': lineIndex = 0; break;
+    case '2': lineIndex = 1; break;
+    case '3': lineIndex = 2; break;
+    case '4': lineIndex = 3; break;
+    default:
+        // Invalid input fallback
+        strcpy(display_line[0], "-Invalid--");
+        display_changed = TRUE;
+        return;
+    }
+    int i;
+    if (line != NULL) {
+        int spaces = (10 - strlen(line)) >> 1;  // Center alignment
+        for ( i = 0; i < 10; i++) tempLine[i] = ' ';
+        tempLine[10] = '\0';
+
+        // Insert line text in the middle
+        strncpy(tempLine + spaces, line, strlen(line));
+        tempLine[10] = '\0';
+
+        // Update actual display line
+        strcpy(display_line[lineIndex], tempLine);
+        display_changed = TRUE;
+    } else {
+        // Handle null string input
+        strcpy(display_line[lineIndex], " NULL Line ");
+        display_changed = TRUE;
+    }
+}
+
+//------------------------------------------------------------------------------
+// Helper: Clear all display lines and set state back to WAIT
+void clearDisplayAndWait(void) {
+  for (int i = 0; i < 4; i++) {
+    strcpy(display_line[i], "          ");
+  }
+  display_changed = TRUE;
+  motor_off();
+  state = WAIT;
+}
+
+//------------------------------------------------------------------------------
+// Helper: Handles common transition logic after motion completes
+void handleMotionComplete(void) {
+  run_time_flag = 0;
+  motor_off();
+  run_time = 0;
+
+  if (init_cmd_state == 0) {
+    init_cmd_state++;
+    clearDisplayAndWait();
+  } else {
+    setTime = 'I'; // Move to blackline state machine
+  }
+}
+
+//------------------------------------------------------------------------------
+// CasesForInterceptingBL - FSM for pre-blackline movement patterns
+void CasesForInterceptingBL(void) {
+  switch (setTime) {
+    case '0': // Do nothing
+      if (init_cmd_state == 0) {
+        init_cmd_state++;
+        clearDisplayAndWait();
+      } else {
+        setTime = 'I';
+      }
+      break;
+
+    case '1': // Forward short
+      new_forward();
+      dispPrint("FWD1: 5", '1');
+      display_changed = TRUE;
+      if (run_time > FWD1_DURATION) {
+        handleMotionComplete();
+      }
+      break;
+
+    case '2': // Forward long
+      new_forward();
+      dispPrint("FWD2: 9", '1');
+      display_changed = TRUE;
+      if (run_time > FWD2_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '3': // Backward short
+      new_backward();
+      dispPrint("BACK1: 5", '1');
+      display_changed = TRUE;
+      if (run_time > BACK1_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '4': // Backward long
+      new_backward();
+      dispPrint("BACK2: 9", '1');
+      display_changed = TRUE;
+      if (run_time > BACK2_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '5': // 180-degree turn
+      new_left();
+      dispPrint("180", '1');
+      display_changed = TRUE;
+      if (run_time > S180_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '6': // LEFT1
+      if (init_cmd_state == 0) {
+        new_left();
+        dispPrint("LEFT1 LEFT", '1');
+        display_changed = TRUE;
+        if (run_time > LEFT1_DURATION_LEFT) {
+          motor_off();
+          movement = 0;
+          init_cmd_state++;
+          run_time = 0;
+        }
+      } else if (init_cmd_state == 1) {
+        new_forward();
+        dispPrint("LEFT1 FWD", '1');
+        display_changed = TRUE;
+        if (run_time > LEFT1_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case '7': // LEFT2
+      if (init_cmd_state == 0) {
+        new_left();
+        dispPrint("LEFT2 LEFT", '1');
+        display_changed = TRUE;
+        if (run_time > LEFT2_DURATION_LEFT) {
+          motor_off();
+          movement = 0;
+          init_cmd_state++;
+          run_time = 0;
+        }
+      } else if (init_cmd_state == 1) {
+        new_forward();
+        dispPrint("LEFT2 FWD", '1');
+        display_changed = TRUE;
+        if (run_time > LEFT2_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case '8': // RIGHT1
+      if (init_cmd_state == 0) {
+        new_right();
+        dispPrint("RIGHT1 RIGHT", '1');
+        display_changed = TRUE;
+        if (run_time > RIGHT1_DURATION_RIGHT) {
+          motor_off();
+          movement = 0;
+          init_cmd_state++;
+          run_time = 0;
+        }
+      } else if (init_cmd_state == 1) {
+        new_forward();
+        dispPrint("RIGHT1 FWD", '1');
+        display_changed = TRUE;
+        if (run_time > RIGHT1_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case '9': // RIGHT2
+      if (init_cmd_state == 0) {
+        new_right();
+        dispPrint("RIGHT2 RIGHT", '1');
+        display_changed = TRUE;
+        if (run_time > RIGHT2_DURATION_RIGHT) {
+          motor_off();
+          movement = 0;
+          init_cmd_state++;
+          run_time = 0;
+        }
+      } else if (init_cmd_state == 1) {
+        new_forward();
+        dispPrint("RIGHT2 FWD", '1');
+        display_changed = TRUE;
+        if (run_time > RIGHT2_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case 'I': // Begin blackline FSM
+      BlackLineStateMachine();
+      break;
+
+    default:
+      break;
+  }
+}

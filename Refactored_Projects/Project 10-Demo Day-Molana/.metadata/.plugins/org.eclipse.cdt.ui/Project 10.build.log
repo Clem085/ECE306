@@ -1,0 +1,321 @@
+
+**** Build of configuration Debug for project Project 10 ****
+
+"C:\\ti\\ccs1281\\ccs\\utils\\bin\\gmake" -k -j 12 all -O 
+ 
+Building file: "../ADC.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="ADC.d_raw"  "../ADC.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../ADC.c", line 99: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../ADC.c", line 100: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+Finished building: "../ADC.c"
+ 
+Building file: "../Display.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="Display.d_raw"  "../Display.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../Display.c", line 82: warning #225-D: function "dispPrint" declared implicitly
+"../Display.c", line 91: warning #225-D: function "HexToBCD" declared implicitly
+"../Display.c", line 77: warning #548-D: transfer of control bypasses initialization of:
+            variable "tempBL" (declared at line 100)
+            variable "tempBH" (declared at line 104)
+"../Display.c", line 88: remark #1530-D: (ULP 5.1) Detected divide operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../Display.c", line 89: remark #1530-D: (ULP 5.1) Detected divide operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../Display.c", line 135: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../Display.c", line 136: remark #1545-D: (ULP 14.1) Array index of type "int". Recommend using "unsigned int"
+"../Display.c", line 136: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../Display.c", line 144: warning #161-D: declaration is incompatible with previous "dispPrint" (declared at line 82)
+"../Display.c", line 163: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../Display.c", line 163: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../Display.c", line 171: remark #2553-D: (ULP 14.1) Array index (involving "lineIndex") of type "int". Recommend using "unsigned int"
+"../Display.c", line 175: remark #2553-D: (ULP 14.1) Array index (involving "lineIndex") of type "int". Recommend using "unsigned int"
+"../Display.c", line 163: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../Display.c", line 163: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../Display.c", line 171: remark #2553-D: (ULP 14.1) Array index (involving "lineIndex") of type "int". Recommend using "unsigned int"
+Finished building: "../Display.c"
+ 
+Building file: "../StateMachine.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="StateMachine.d_raw"  "../StateMachine.c"
+Finished building: "../StateMachine.c"
+ 
+Building file: "../Switches.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="Switches.d_raw"  "../Switches.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"../StateMachine.c", line 76: warning #225-D: function "Off_Case" declared implicitly
+"../StateMachine.c", line 81: warning #225-D: function "start_movement" declared implicitly
+"../StateMachine.c", line 85: warning #225-D: function "detect_movement" declared implicitly
+"../StateMachine.c", line 89: warning #225-D: function "spinning_movement" declared implicitly
+"../StateMachine.c", line 93: warning #225-D: function "track_wait" declared implicitly
+"../StateMachine.c", line 97: warning #225-D: function "BlackLineFollowFunc" declared implicitly
+"../StateMachine.c", line 112: warning #225-D: function "clearDisplayAndWait" declared implicitly
+"../StateMachine.c", line 119: warning #225-D: function "new_forward" declared implicitly
+"../StateMachine.c", line 120: warning #225-D: function "dispPrint" declared implicitly
+"../StateMachine.c", line 123: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 133: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 138: warning #225-D: function "new_backward" declared implicitly
+"../StateMachine.c", line 143: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 153: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 158: warning #225-D: function "new_left" declared implicitly
+"../StateMachine.c", line 163: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 173: warning #225-D: function "motor_off" declared implicitly
+"../StateMachine.c", line 184: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 195: warning #225-D: function "motor_off" declared implicitly
+"../StateMachine.c", line 206: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 213: warning #225-D: function "new_right" declared implicitly
+"../StateMachine.c", line 217: warning #225-D: function "motor_off" declared implicitly
+"../StateMachine.c", line 228: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 235: warning #225-D: function "new_right" declared implicitly
+"../StateMachine.c", line 239: warning #225-D: function "motor_off" declared implicitly
+"../StateMachine.c", line 250: warning #225-D: function "handleMotionComplete" declared implicitly
+"../StateMachine.c", line 26: remark #1535-D: (ULP 8.1) variable "event" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../Switches.c", line 69: remark #1538-D: (ULP 10.1) ISR switch1_interrupt calls function USCI_A0_transmit. Recommend moving function call away from ISR, or inlining the function, or using pragmas
+"../Switches.c", line 42: remark #1535-D: (ULP 8.1) variable "state" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Switches.c", line 43: remark #1535-D: (ULP 8.1) variable "t" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../Timers.c", line 42: remark #1535-D: (ULP 8.1) variable "DimFlag" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 52: remark #1535-D: (ULP 8.1) variable "Displaycount" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 59: remark #1535-D: (ULP 8.1) variable "dec" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 60: remark #1535-D: (ULP 8.1) variable "one" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 61: remark #1535-D: (ULP 8.1) variable "ten" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 62: remark #1535-D: (ULP 8.1) variable "hun" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 63: remark #1535-D: (ULP 8.1) variable "leaveFlag" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../Timers.c", line 70: remark #1535-D: (ULP 8.1) variable "CCR0_counter" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+Finished building: "../Switches.c"
+ 
+Building file: "../Timers.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="Timers.d_raw"  "../Timers.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"../clocks.c", line 85: remark #1527-D: (ULP 2.1) Detected SW delay loop using __delay_cycles. Recommend using a timer module instead
+"../clocks.c", line 86: remark #1527-D: (ULP 2.1) Detected SW delay loop using empty loop. Recommend using a timer module instead
+"../clocks.c", line 119: remark #1527-D: (ULP 2.1) Detected SW delay loop using empty loop. Recommend using a timer module instead
+Finished building: "../Timers.c"
+ 
+Building file: "../clocks.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="clocks.d_raw"  "../clocks.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../init.c", line 30: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../init.c", line 31: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../init.c", line 32: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../init.c", line 33: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../init.c", line 34: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+Finished building: "../clocks.c"
+ 
+Building file: "../init.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="init.d_raw"  "../init.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../led.c", line 29: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../led.c", line 30: remark #1545-D: (ULP 14.1) Array index of type "int". Recommend using "unsigned int"
+"../led.c", line 30: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+Finished building: "../init.c"
+ 
+Building file: "../led.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="led.d_raw"  "../led.c"
+Finished building: "../led.c"
+ 
+Building file: "../main.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="main.d_raw"  "../main.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../main.c", line 122: warning #225-D: function "Wheels_Stop" declared implicitly
+"../main.c", line 140: warning #225-D: function "motor_off" declared implicitly
+"../main.c", line 164: warning #225-D: function "SaveMeFets" declared implicitly
+"../main.c", line 165: warning #225-D: function "IOTSTUFF" declared implicitly
+"../main.c", line 169: warning #225-D: function "Clr_Display" declared implicitly
+"../main.c", line 183: warning #161-D: declaration is incompatible with previous "IOTSTUFF" (declared at line 165)
+"../main.c", line 212: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../main.c", line 212: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "const char *__restrict__"
+"../main.c", line 226: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../main.c", line 226: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "const char *__restrict__"
+"../main.c", line 239: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../main.c", line 239: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "const char *__restrict__"
+"../main.c", line 252: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../main.c", line 252: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "const char *__restrict__"
+"../main.c", line 274: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../main.c", line 274: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "const char *__restrict__"
+"../main.c", line 291: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../main.c", line 291: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "const char *__restrict__"
+"../main.c", line 323: warning #225-D: function "DontKickMe" declared implicitly
+"../main.c", line 371: warning #225-D: function "Off_Case" declared implicitly
+"../main.c", line 408: warning #225-D: function "motor_off" declared implicitly
+"../main.c", line 410: warning #225-D: function "dispPrint" declared implicitly
+"../main.c", line 422: warning #225-D: function "move_test" declared implicitly
+"../main.c", line 423: warning #225-D: function "sprintf" declared implicitly
+"../main.c", line 424: warning #225-D: function "dispPrint" declared implicitly
+"../main.c", line 451: warning #225-D: function "RightMove" declared implicitly
+"../main.c", line 465: warning #225-D: function "LeftMove" declared implicitly
+"../main.c", line 480: warning #225-D: function "HexToBCD" declared implicitly
+"../main.c", line 481: warning #225-D: function "adc_line" declared implicitly
+"../main.c", line 485: warning #225-D: function "CasesForInterceptingBL" declared implicitly
+"../main.c", line 491: warning #225-D: function "Display_complete" declared implicitly
+"../main.c", line 502: warning #225-D: function "new_forward" declared implicitly
+"../main.c", line 516: warning #225-D: function "semicirclert" declared implicitly
+"../main.c", line 262: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 263: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 391: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 392: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 423: remark #1532-D: (ULP 5.3) Detected sprintf() operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../main.c", line 437: remark #1532-D: (ULP 5.3) Detected sprintf() operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../main.c", line 452: remark #1532-D: (ULP 5.3) Detected sprintf() operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../main.c", line 466: remark #1532-D: (ULP 5.3) Detected sprintf() operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../main.c", line 503: remark #1532-D: (ULP 5.3) Detected sprintf() operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../main.c", line 521: remark #1532-D: (ULP 5.3) Detected sprintf() operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+"../main.c", line 262: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 263: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 391: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 392: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 262: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 263: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 262: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 263: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 391: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 392: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 391: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 392: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 391: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 392: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 554: warning #225-D: function "motor_off" declared implicitly
+"../main.c", line 550: remark #1544-D: (ULP 13.1) Detected loop counting up. Recommend loops count down as detecting zeros is easier
+"../main.c", line 551: remark #2553-D: (ULP 14.1) Array index (involving "i") of type "int". Recommend using "unsigned int"
+"../main.c", line 562: warning #225-D: function "motor_off" declared implicitly
+"../main.c", line 35: remark #1535-D: (ULP 8.1) variable "wheel_move" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../main.c", line 41: remark #1535-D: (ULP 8.1) variable "forward" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../main.c", line 96: remark #1535-D: (ULP 8.1) variable "BlackLow" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../main.c", line 97: remark #1535-D: (ULP 8.1) variable "BlackHigh" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../main.c", line 102: remark #1535-D: (ULP 8.1) variable "archNext" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+Finished building: "../main.c"
+ 
+Building file: "../ports.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="ports.d_raw"  "../ports.c"
+"..\LCD.h", line 46: warning #48-D: incompatible redefinition of macro "NULL" (declared at line 60 of "C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include/string.h")
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+Finished building: "../ports.c"
+ 
+Building file: "../serial.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="serial.d_raw"  "../serial.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../serial.c", line 98: warning #179-D: variable "i" was declared but never referenced
+"../serial.c", line 99: warning #552-D: variable "iot_rx_wr_temp" was set but never used
+"../serial.c", line 230: warning #179-D: variable "usb_value" was declared but never referenced
+"../serial.c", line 264: warning #169-D: argument of type "volatile char *" is incompatible with parameter of type "char *__restrict__"
+"../serial.c", line 264: warning #169-D: argument of type "char" is incompatible with parameter of type "const char *__restrict__"
+"../serial.c", line 52: remark #1535-D: (ULP 8.1) variable "pb_index" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../serial.c", line 53: remark #1535-D: (ULP 8.1) variable "transmit_done" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../serial.c", line 70: remark #1535-D: (ULP 8.1) variable "group2_flag" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../serial.c", line 72: remark #1535-D: (ULP 8.1) variable "ping" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../serial.c", line 78: remark #1535-D: (ULP 8.1) variable "moore" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+Finished building: "../serial.c"
+ 
+Building file: "../system.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="system.d_raw"  "../system.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+Finished building: "../system.c"
+ 
+Building file: "../wheels.c"
+Invoking: MSP430 Compiler
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/ti/ccs1281/ccs/ccs_base/msp430/include" --include_path="C:/Users/torab/OneDrive/Documents/Desktop/306/Project 10-Demo Day/Project 10" --include_path="C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="wheels.d_raw"  "../wheels.c"
+"..\macros.h", line 181: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 10 of "..\ports.h")
+"..\macros.h", line 185: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 93)
+"..\Timers.h", line 19: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 70 of "..\macros.h")
+"..\Timers.h", line 20: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 71 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 72 of "..\macros.h")
+"..\Timers.h", line 26: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 90 of "..\macros.h")
+"../wheels.c", line 146: warning #225-D: function "Off_Case" declared implicitly
+"../wheels.c", line 286: warning #225-D: function "new_backward" declared implicitly
+"../wheels.c", line 291: warning #225-D: function "new_forward" declared implicitly
+"../wheels.c", line 232: remark #1535-D: (ULP 8.1) variable "CirclePause" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../wheels.c", line 233: remark #1535-D: (ULP 8.1) variable "CircleDuration" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../wheels.c", line 306: warning #225-D: function "Off_Case" declared implicitly
+"../wheels.c", line 314: warning #161-D: declaration is incompatible with previous "Off_Case" (declared at line 146)
+"../wheels.c", line 326: warning #161-D: declaration is incompatible with previous "new_forward" (declared at line 291)
+"../wheels.c", line 327: warning #225-D: function "reverse_off" declared implicitly
+"../wheels.c", line 328: warning #225-D: function "forward_on" declared implicitly
+"../wheels.c", line 331: warning #161-D: declaration is incompatible with previous "new_backward" (declared at line 286)
+"../wheels.c", line 332: warning #225-D: function "forward_off" declared implicitly
+"../wheels.c", line 333: warning #225-D: function "reverse_on" declared implicitly
+"../wheels.c", line 337: warning #225-D: function "right_off" declared implicitly
+"../wheels.c", line 338: warning #225-D: function "left_on" declared implicitly
+"../wheels.c", line 342: warning #225-D: function "left_off" declared implicitly
+"../wheels.c", line 343: warning #225-D: function "right_on" declared implicitly
+"../wheels.c", line 346: warning #161-D: declaration is incompatible with previous "forward_on" (declared at line 328)
+"../wheels.c", line 351: warning #161-D: declaration is incompatible with previous "forward_off" (declared at line 332)
+"../wheels.c", line 356: warning #161-D: declaration is incompatible with previous "reverse_on" (declared at line 333)
+"../wheels.c", line 361: warning #161-D: declaration is incompatible with previous "reverse_off" (declared at line 327)
+"../wheels.c", line 366: warning #161-D: declaration is incompatible with previous "left_on" (declared at line 338)
+"../wheels.c", line 371: warning #161-D: declaration is incompatible with previous "left_off" (declared at line 342)
+"../wheels.c", line 376: warning #161-D: declaration is incompatible with previous "right_on" (declared at line 343)
+"../wheels.c", line 381: warning #161-D: declaration is incompatible with previous "right_off" (declared at line 337)
+"../wheels.c", line 69: remark #1535-D: (ULP 8.1) variable "lostCounter" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../wheels.c", line 234 (col. 19): remark #1531-D: (ULP 5.2) Detected floating point operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+Finished building: "../wheels.c"
+ 
+Building target: "Project 10.out"
+Invoking: MSP430 Linker
+"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 -z -m"Project 10.map" --heap_size=160 --stack_size=160 --cinit_hold_wdt=on -i"C:/ti/ccs1281/ccs/ccs_base/msp430/include" -i"C:/ti/ccs1281/ccs/ccs_base/msp430/lib/FR2xx" -i"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/lib" -i"C:/ti/ccs1281/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --priority --reread_libs --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE --diag_wrap=off --display_error_number --warn_sections --xml_link_info="Project 10_linkInfo.xml" --use_hw_mpy=F5 --rom_model -o "Project 10.out" "./ADC.obj" "./Display.obj" "./StateMachine.obj" "./Switches.obj" "./Timers.obj" "./clocks.obj" "./init.obj" "./led.obj" "./main.obj" "./ports.obj" "./serial.obj" "./system.obj" "./wheels.obj" "../compiled/LCD.obj" "../lnk_msp430fr2355.cmd"  -lfrwp_init.a -llibc.a 
+<Linking>
+remark #10372-D: (ULP 4.1) Detected uninitialized Port A in this project. Recommend initializing all unused ports to eliminate wasted current consumption on unused pins.
+remark #10372-D: (ULP 4.1) Detected uninitialized Port B in this project. Recommend initializing all unused ports to eliminate wasted current consumption on unused pins.
+remark #10372-D: (ULP 4.1) Detected uninitialized Port C in this project. Recommend initializing all unused ports to eliminate wasted current consumption on unused pins.
+remark #10422-D: (ULP 6.2) Detected use of a device with available 32-bit hardware multiplier and not also using MSPMATHLIB library (libmath.a).  Recommend using MSPMATHLIB library (libmath.a) for improved performance.
+Finished building target: "Project 10.out"
+ 
+
+**** Build Finished ****

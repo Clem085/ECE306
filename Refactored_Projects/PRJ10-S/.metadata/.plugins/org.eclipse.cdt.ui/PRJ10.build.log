@@ -1,0 +1,55 @@
+
+**** Build of configuration Debug for project PRJ10 ****
+
+"C:\\Users\\price\\ECE306\\ccs\\utils\\bin\\gmake" -k -j 20 all -O 
+ 
+Building file: "../wheels.c"
+Invoking: MSP430 Compiler
+"C:/Users/price/ECE306/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --include_path="C:/Users/price/ECE306/ccs/ccs_base/msp430/include" --include_path="C:/Users/price/ECE306/PRJ10/PRJ10" --include_path="C:/Users/price/ECE306/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 --preproc_with_compile --preproc_dependency="wheels.d_raw"  "../wheels.c"
+"..\macros.h", line 92: warning #48-D: incompatible redefinition of macro "SMALL_RING_SIZE" (declared at line 80 of "..\ports.h")
+"..\macros.h", line 93: warning #48-D: incompatible redefinition of macro "LARGE_RING_SIZE" (declared at line 81 of "..\ports.h")
+"..\macros.h", line 195: warning #48-D: incompatible redefinition of macro "WHEEL_OFF" (declared at line 13 of "..\ports.h")
+"..\macros.h", line 199: warning #48-D: incompatible redefinition of macro "FAST" (declared at line 107)
+"..\Timers.h", line 14: warning #48-D: incompatible redefinition of macro "TB0CCR0_INTERVAL" (declared at line 75 of "..\macros.h")
+"..\Timers.h", line 15: warning #48-D: incompatible redefinition of macro "TB0CCR1_INTERVAL" (declared at line 76 of "..\macros.h")
+"..\Timers.h", line 16: warning #48-D: incompatible redefinition of macro "TB0CCR2_INTERVAL" (declared at line 77 of "..\macros.h")
+"..\Timers.h", line 21: warning #48-D: incompatible redefinition of macro "SLOW" (declared at line 198 of "..\macros.h")
+"../wheels.c", line 209: warning #225-D: function "Off_Case" declared implicitly
+"../wheels.c", line 346: warning #225-D: function "new_forward" declared implicitly
+"../wheels.c", line 277: remark #1535-D: (ULP 8.1) variable "CirclePause" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../wheels.c", line 278: remark #1535-D: (ULP 8.1) variable "CircleDuration" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../wheels.c", line 367: warning #225-D: function "Off_Case" declared implicitly
+"../wheels.c", line 375: warning #161-D: declaration is incompatible with previous "Off_Case" (declared at line 209)
+"../wheels.c", line 397: warning #161-D: declaration is incompatible with previous "new_forward" (declared at line 346)
+"../wheels.c", line 398: warning #225-D: function "reverse_off" declared implicitly
+"../wheels.c", line 399: warning #225-D: function "forward_on" declared implicitly
+"../wheels.c", line 403: warning #225-D: function "forward_off" declared implicitly
+"../wheels.c", line 404: warning #225-D: function "reverse_on" declared implicitly
+"../wheels.c", line 408: warning #225-D: function "right_off" declared implicitly
+"../wheels.c", line 409: warning #225-D: function "left_on" declared implicitly
+"../wheels.c", line 413: warning #225-D: function "left_off" declared implicitly
+"../wheels.c", line 414: warning #225-D: function "right_on" declared implicitly
+"../wheels.c", line 417: warning #161-D: declaration is incompatible with previous "forward_on" (declared at line 399)
+"../wheels.c", line 422: warning #161-D: declaration is incompatible with previous "forward_off" (declared at line 403)
+"../wheels.c", line 427: warning #161-D: declaration is incompatible with previous "reverse_on" (declared at line 404)
+"../wheels.c", line 432: warning #161-D: declaration is incompatible with previous "reverse_off" (declared at line 398)
+"../wheels.c", line 437: warning #161-D: declaration is incompatible with previous "left_on" (declared at line 409)
+"../wheels.c", line 442: warning #161-D: declaration is incompatible with previous "left_off" (declared at line 413)
+"../wheels.c", line 447: warning #161-D: declaration is incompatible with previous "right_on" (declared at line 414)
+"../wheels.c", line 452: warning #161-D: declaration is incompatible with previous "right_off" (declared at line 408)
+"../wheels.c", line 81: remark #1535-D: (ULP 8.1) variable "lostCounter" is used as a constant. Recommend declaring variable as either 'static const' or 'const'
+"../wheels.c", line 279 (col. 19): remark #1531-D: (ULP 5.2) Detected floating point operation(s). Recommend moving them to RAM during run time or not using as these are processing/power intensive
+Finished building: "../wheels.c"
+ 
+Building target: "PRJ10.out"
+Invoking: MSP430 Linker
+"C:/Users/price/ECE306/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/bin/cl430" -vmspx --use_hw_mpy=F5 --advice:power=all --advice:hw_config=all --define=__MSP430FR2355__ --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE -g --printf_support=minimal --diag_warning=225 --diag_wrap=off --display_error_number --silicon_errata=CPU21 --silicon_errata=CPU22 --silicon_errata=CPU40 -z -m"PRJ10.map" --heap_size=160 --stack_size=160 --cinit_hold_wdt=on -i"C:/Users/price/ECE306/ccs/ccs_base/msp430/include" -i"C:/Users/price/ECE306/ccs/ccs_base/msp430/lib/FR2xx" -i"C:/Users/price/ECE306/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/lib" -i"C:/Users/price/ECE306/ccs/tools/compiler/ti-cgt-msp430_21.6.1.LTS/include" --priority --reread_libs --define=_FRWP_ENABLE --define=_INFO_FRWP_ENABLE --diag_wrap=off --display_error_number --warn_sections --xml_link_info="PRJ10_linkInfo.xml" --use_hw_mpy=F5 --rom_model -o "PRJ10.out" "./ADC.obj" "./DAC.obj" "./Display.obj" "./IOT.obj" "./Ports_Interrupts.obj" "./StateMachine.obj" "./Switches.obj" "./Timer_Interrupts.obj" "./Timers.obj" "./clocks.obj" "./init.obj" "./led.obj" "./main.obj" "./ports.obj" "./serial.obj" "./system.obj" "./wheels.obj" "../compiled/LCD.obj" "../lnk_msp430fr2355.cmd"  -lfrwp_init.a -llibc.a 
+<Linking>
+remark #10372-D: (ULP 4.1) Detected uninitialized Port A in this project. Recommend initializing all unused ports to eliminate wasted current consumption on unused pins.
+remark #10372-D: (ULP 4.1) Detected uninitialized Port B in this project. Recommend initializing all unused ports to eliminate wasted current consumption on unused pins.
+remark #10372-D: (ULP 4.1) Detected uninitialized Port C in this project. Recommend initializing all unused ports to eliminate wasted current consumption on unused pins.
+remark #10422-D: (ULP 6.2) Detected use of a device with available 32-bit hardware multiplier and not also using MSPMATHLIB library (libmath.a).  Recommend using MSPMATHLIB library (libmath.a) for improved performance.
+Finished building target: "PRJ10.out"
+ 
+
+**** Build Finished ****

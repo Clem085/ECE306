@@ -1,0 +1,682 @@
+//------------------------------------------------------------------------------
+//
+//  Description: This file contains the Main Routine - "While" Operating System
+//
+//  Jim Carlson
+//  Jan 2023
+//  Built with Code Composer Version: CCS12.4.0.00007_win64
+//------------------------------------------------------------------------------
+
+//------------------------------------------------------------------------------
+// System headers and macros
+#include "msp430.h"
+#include "functions.h"
+#include "LCD.h"
+#include "ports.h"
+#include "macros.h"
+#include "strings.h"
+#include "wheels.h"
+#include "Timers.h"
+#include "switches.h"
+
+// Global variable declarations
+volatile char slow_input_down;
+extern char display_line[4][11];
+extern char *display[4];
+unsigned char display_mode;
+extern volatile unsigned char display_changed;
+extern volatile unsigned char update_display;
+extern volatile unsigned int update_display_count;
+extern volatile unsigned int Time_Sequence;
+extern volatile char one_time;
+extern unsigned int test_value;
+extern unsigned int tmr_ms_count;
+char chosen_direction;
+char change;
+unsigned int wheel_move;
+unsigned int Last_Time_Sequence;
+unsigned int cycle_time;
+unsigned int time_change;
+extern unsigned int okay_to_look_at_switch1;
+extern unsigned int sw1_position;
+char forward;
+extern char transmit_state;
+extern unsigned int baud_toggle;
+volatile char Rx_display[SMALL_RING_SIZE];
+extern unsigned int event;
+extern unsigned int state;
+
+// IOT communication constants
+volatile char stop_save_sett[] = "AT+SYSSTORE=0\r\n";
+volatile char update_conn_sett[] = "AT+CIPMUX=1\r\n";
+volatile char conf_server[] = "AT+CIPSERVER=1,8080\r\n";
+volatile char SSID_access[] = "AT+CWJAP?\r\n";
+volatile char IP_access[] = "AT+CIFSR\r\n";
+volatile char check_okay[] = "AT\r\n";
+volatile char pinging1[] = "AT+PING=\"www.google.com\"\r\n";
+volatile char pinging2[] = "AT+PING=\"www.ncsu.edu\"\r\n";
+char pin[] = "5050";
+
+// IOT buffers and state
+volatile char IOT_Ring_Rx[LARGE_RING_SIZE];
+volatile char iot_TX_buf[LARGE_RING_SIZE];
+volatile char ssid_display[SSID_SIZE];
+volatile unsigned int tx_index;
+unsigned int command4_flag;
+volatile char ip_display1[SSID_SIZE];
+volatile char ip_display2[SSID_SIZE];
+extern unsigned int initialize_done;
+extern unsigned int run_time;
+volatile char commanding_send;
+extern unsigned int run_time_flag;
+
+// Sensor and system state
+extern unsigned int ADC_Left_Detect;
+extern unsigned int ADC_Right_Detect;
+extern unsigned int ADC_thumb;
+unsigned int on_line;
+extern unsigned int transmit_done;
+unsigned int clear_display;
+extern unsigned int iot_on_time;
+unsigned int iot_start_count;
+unsigned int response_parse;
+unsigned int movement;
+int Index_Trav;
+unsigned int setTime;
+char process_buffer[25];
+unsigned int displayclr = 0;
+unsigned int following = 0;
+char sheet = '0';
+unsigned int ir_setting = 0;
+unsigned int black_low = 500;
+unsigned int black_high = 600;
+unsigned int ir_first = 0;
+
+// Movement control
+unsigned int arch_counter = 0;
+unsigned int archNext = FALSE;
+unsigned int archState;
+unsigned int nextState;
+unsigned int motorDrain;
+unsigned int init_cmd_state;
+unsigned int direction;
+extern unsigned int FlagWait;
+extern unsigned int Waitcount;
+
+// Movement timing constants
+#define FWD1_DURATION 5
+#define FWD2_DURATION 9
+#define BACK1_DURATION 5
+#define BACK2_DURATION 9
+#define S180_DURATION 5
+#define LEFT1_DURATION_LEFT 3
+#define LEFT1_DURATION_FWD 5
+#define LEFT2_DURATION_LEFT 5
+#define LEFT2_DURATION_FWD 7
+#define RIGHT1_DURATION_RIGHT 3
+#define RIGHT1_DURATION_FWD 5
+#define RIGHT2_DURATION_RIGHT 5
+#define RIGHT2_DURATION_FWD 7
+
+// Main system initialization and loop
+void main(void) {
+    // Initialize hardware and peripherals
+    PM5CTL0 &= ~LOCKLPM5;  // Unlock GPIO pins
+    Init_Ports();           // Configure I/O ports
+    Init_Clocks();          // Set up clock system
+    Init_Conditions();      // Initialize variables
+    Init_Timers();          // Configure timers
+    Wheels_Stop();          // Ensure motors are stopped
+    Init_LCD();             // Initialize display
+    Init_ADC();             // Configure analog inputs
+    Init_Serial_UCA0();     // Set up UART0
+    Init_Serial_UCA1();     // Set up UART1
+
+    // Clear display and show blank screen
+    for(int i = 0; i < 4; i++) {
+        strcpy(display_line[i], "          ");
+    }
+    display_changed = TRUE;
+
+    // Start initial UART transmission
+    USCI_A0_transmit();
+
+    // Initialize system state
+    transmit_state = WAIT;
+    motor_off();
+    wheel_move = 0;
+    forward = TRUE;
+    okay_to_look_at_switch1 = 1;
+    sw1_position = 1;
+    iot_on_time = 0;
+    initialize_done = 0;
+    commanding_send = WAIT;
+    state = WAIT;
+
+    // Enable IR LED
+    P2OUT |= IR_LED;
+
+    // Main system loop
+    while(1) {
+        // Core system operations
+        Display_Process();       // Update LCD display
+        P3OUT ^= TEST_PROBE;     // Toggle test pin for timing measurement
+
+        // Protection and communication
+        SaveMeFets();            // Prevent MOSFET damage
+        IOTSTUFF();              // Handle IOT communications
+
+        // Clear display if requested
+        if(displayclr == 1) {
+            Clr_Display();
+        }
+    }
+}
+
+// IOT communication handler
+void IOTSTUFF(void) {
+    static unsigned int initial_process = 0;
+    char tempStr[11];
+
+    switch(initialize_done) {
+        case 0:  // Initialization phase
+            HandleIOTInitialization(&initial_process);
+            break;
+
+        case 1:  // Operational phase
+            HandleIOTOperations(tempStr);
+            break;
+    }
+}
+
+// Handle IOT initialization sequence
+void HandleIOTInitialization(unsigned int *initial_process) {
+    if(iot_on_time < 15) {
+        // First 15 time units - power on sequence
+        if(iot_on_time <= 10) {
+            UpdateDisplay("   IOT    ", "   OFF    ", "", "");
+        } else {
+            P3OUT |= IOT_EN;
+            UpdateDisplay("   IOT    ", "   ON     ", "", "");
+            *initial_process = 1;
+        }
+    }
+    else if(iot_on_time < 30) {
+        Index_Trav = 1;
+    }
+    else if(iot_on_time < 50) {
+        ExecuteInitializationSteps(initial_process);
+    }
+}
+
+// Handle normal IOT operations
+void HandleIOTOperations(char *tempStr) {
+    DontKickMe();
+    Index_Trav = 0;
+
+    // Check for incoming commands
+    if(iot_TX_buf[response_parse++] == '^') {
+        if(ValidatePin()) {
+            ProcessIOTCommand();
+        }
+    }
+
+    // Execute current command
+    switch(commanding_send) {
+        case WAIT:      HandleWaitState(tempStr); break;
+        case FORWARDS:  HandleMoveForward(tempStr); break;
+        case BACK:     HandleMoveBackward(tempStr); break;
+        case RIGHT:    HandleTurnRight(tempStr); break;
+        case LEFT:     HandleTurnLeft(tempStr); break;
+        case INTERCEPT:HandleInterceptMode(); break;
+        case ARRIVED:  HandleArrivedState(); break;
+        case IRCONF:   HandleIRConfig(); break;
+        case EXIT:    HandleShutdown(tempStr); break;
+        case SLOWRIGHT:HandleSlowRight(); break;
+        case DIRECTION:HandleDirectionControl(tempStr); break;
+    }
+}
+
+// Helper function to update LCD display
+void UpdateDisplay(const char *line1, const char *line2,
+                  const char *line3, const char *line4) {
+    strcpy(display_line[0], line1);
+    strcpy(display_line[1], line2);
+    strcpy(display_line[2], line3);
+    strcpy(display_line[3], line4);
+    display_changed = TRUE;
+}
+
+// [Additional helper functions would be implemented here...]
+
+
+// Aligns text to Middle of Display
+void dispPrint(char *line, char lineToUpdate) {
+    char tempLine[11]; // Temporary line buffer
+    int lineIndex = -1; // Index of the line to be updated
+
+    // Determine which line to update based on the input character (1-4)
+    switch (lineToUpdate) {
+    case '1':
+        lineIndex = 0;
+        break;
+    case '2':
+        lineIndex = 1;
+        break;
+    case '3':
+        lineIndex = 2;
+        break;
+    case '4':
+        lineIndex = 3;
+        break;
+    default:
+        // Handle invalid input
+        strcpy(display_line[0], "-Invalid--");
+        display_changed = TRUE;
+        return;
+    }
+
+    // If the provided line is not NULL, update the corresponding display line
+    if (line != NULL) {
+        int spaces = (10 - strlen(line)) >> 1; // Calculate spaces for centering
+        int i;
+        // Initialize tempLine with spaces
+        for (i = 0; i < 10; i++) {
+            tempLine[i] = ' ';
+        }
+        tempLine[10] = '\0'; // Null-terminate
+
+        // Copy the line string into the center of tempLine
+        strncpy(tempLine + spaces, line, strlen(line));
+
+        // Ensure the string is null-terminated
+        tempLine[10] = '\0'; // Null-terminate explicitly
+
+        // Copy the temporary line to the corresponding display line
+        strcpy(display_line[lineIndex], tempLine);
+
+        // Indicate that the display has changed
+        display_changed = TRUE;
+    } else {
+        // Handle null parameters by displaying an error message on the selected line
+        strcpy(display_line[lineIndex], " NULL Line ");
+        display_changed = TRUE;
+    }
+}
+
+void BlackLineOperations(void){
+    following = 1;
+    switch(state){
+    case WAIT:
+        Off_Case();
+        state = START; // ARCH
+        //            archState = 1;
+        //            arch_counter = 0;
+        break;
+    case START:
+        start_movement();
+        break;
+    case DETECTED:
+        detect_movement();
+        break;
+    case SPIN:
+        spinning_movement();
+        break;
+    case TRACKWAIT:
+        track_wait();
+        break;
+    case TRACK:
+        tracking_movement();
+        break;
+
+    default: break;
+    }
+}
+
+/*------------------------------------------------------------------------------
+ * initialMovementBL - Handles initial movement sequences before black line following
+ *
+ * Description:
+ *   Executes predefined movement patterns based on setTime value before entering
+ *   black line following mode. Includes forward/backward moves and turns.
+ *------------------------------------------------------------------------------*/
+void initialMovementBL(void){
+    // Main state machine for initial movement sequences
+    switch(setTime){
+        case '0': {  // No movement case
+            if(init_cmd_state==0){
+                init_cmd_state++;
+                // Clear display
+                strcpy(display_line[0], "          ");
+                strcpy(display_line[1], "          ");
+                strcpy(display_line[2], "          ");
+                strcpy(display_line[3], "          ");
+                motor_off();
+                display_changed = TRUE;
+                state = WAIT;
+            }else{
+                setTime = 'I';  // Transition to black line following
+            }
+            break;
+        }
+
+        case '1': {  // Short forward move (FWD1)
+            new_forward();
+            dispPrint("FWD1: 5", '1');  // Display movement info
+            display_changed = TRUE;
+            if (run_time > FWD1_DURATION){  // Check if duration elapsed
+                run_time_flag = 0;
+                motor_off();
+                // State machine transition
+                if(init_cmd_state==0){
+                    init_cmd_state++;
+                    // Clear display
+                    strcpy(display_line[0], "          ");
+                    strcpy(display_line[1], "          ");
+                    strcpy(display_line[2], "          ");
+                    strcpy(display_line[3], "          ");
+                    motor_off();
+                    display_changed = TRUE;
+                    state = WAIT;
+                }else{
+                    setTime = 'I';  // Transition to black line following
+                    run_time = 0;
+                }
+            }
+            break;
+        }
+
+        case '2': {  // Longer forward move (FWD2)
+            new_forward();
+            dispPrint("FWD2: 9", '1');
+            display_changed = TRUE;
+            if (run_time > FWD2_DURATION){
+                run_time_flag = 0;
+                movement = 0;
+                // State machine transition
+                if(init_cmd_state==0){
+                    init_cmd_state++;
+                    // Clear display
+                    strcpy(display_line[0], "          ");
+                    strcpy(display_line[1], "          ");
+                    strcpy(display_line[2], "          ");
+                    strcpy(display_line[3], "          ");
+                    motor_off();
+                    display_changed = TRUE;
+                    state = WAIT;
+                }else{
+                    setTime = 'I';  // Transition to black line following
+                    run_time = 0;
+                }
+            }
+            break;
+        }
+
+        case '3': {  // Short backward move (BACK1)
+            new_backward();
+            dispPrint("BACK1: 5", '1');
+            display_changed = TRUE;
+            if (run_time > BACK1_DURATION){
+                run_time_flag = 0;
+                movement = 0;
+                // State machine transition
+                if(init_cmd_state==0){
+                    init_cmd_state++;
+                    // Clear display
+                    strcpy(display_line[0], "          ");
+                    strcpy(display_line[1], "          ");
+                    strcpy(display_line[2], "          ");
+                    strcpy(display_line[3], "          ");
+                    motor_off();
+                    display_changed = TRUE;
+                    state = WAIT;
+                }else{
+                    setTime = 'I';  // Transition to black line following
+                    run_time = 0;
+                }
+            }
+            break;
+        }
+
+        case '4': {  // Longer backward move (BACK2)
+            new_backward();
+            dispPrint("BACK2: 9", '1');
+            display_changed = TRUE;
+            if (run_time > BACK2_DURATION){
+                run_time_flag = 0;
+                motor_off();
+                movement = 0;
+                // State machine transition
+                if(init_cmd_state==0){
+                    init_cmd_state++;
+                    // Clear display
+                    strcpy(display_line[0], "          ");
+                    strcpy(display_line[1], "          ");
+                    strcpy(display_line[2], "          ");
+                    strcpy(display_line[3], "          ");
+                    motor_off();
+                    display_changed = TRUE;
+                    state = WAIT;
+                }else{
+                    setTime = 'I';  // Transition to black line following
+                    run_time = 0;
+                }
+            }
+            break;
+        }
+
+        case '5': {  // 180 degree turn
+            new_left();
+            dispPrint("180", '1');
+            display_changed = TRUE;
+            if (run_time > S180_DURATION){
+                run_time_flag = 0;
+                motor_off();
+                movement = 0;
+                // State machine transition
+                if(init_cmd_state==0){
+                    init_cmd_state++;
+                    // Clear display
+                    strcpy(display_line[0], "          ");
+                    strcpy(display_line[1], "          ");
+                    strcpy(display_line[2], "          ");
+                    strcpy(display_line[3], "          ");
+                    motor_off();
+                    display_changed = TRUE;
+                    state = WAIT;
+                }else{
+                    setTime = 'I';  // Transition to black line following
+                    run_time = 0;
+                }
+            }
+            break;
+        }
+
+        case '6': {  // Left turn sequence 1 (LEFT1)
+            switch(init_cmd_state){
+                case 0: {  // First part - turn left
+                    new_left();
+                    dispPrint("LEFT1 LEFT", '1');
+                    display_changed = TRUE;
+                    if (run_time > LEFT1_DURATION_LEFT){
+                        motor_off();
+                        movement = 0;
+                        init_cmd_state++;  // Move to next state
+                        run_time = 0;
+                    }
+                    break;
+                }
+                case 1: {  // Second part - move forward
+                    new_forward();
+                    dispPrint("LEFT1 FWD", '1');
+                    display_changed = TRUE;
+                    if (run_time > LEFT1_DURATION_FWD){
+                        run_time_flag = 0;
+                        motor_off();
+                        movement = 0;
+                        // State machine transition
+                        if(init_cmd_state==0){
+                            init_cmd_state++;
+                            // Clear display
+                            strcpy(display_line[0], "          ");
+                            strcpy(display_line[1], "          ");
+                            strcpy(display_line[2], "          ");
+                            strcpy(display_line[3], "          ");
+                            motor_off();
+                            display_changed = TRUE;
+                            state = WAIT;
+                        }else{
+                            setTime = 'I';  // Transition to black line following
+                            run_time = 0;
+                        }
+                    }
+                    break;
+                }
+                default: break;
+            }
+            break;
+        }
+
+        case '7': {  // Left turn sequence 2 (LEFT2)
+            switch(init_cmd_state){
+                case 0: {  // First part - turn left
+                    new_left();
+                    dispPrint("LEFT2 LEFT", '1');
+                    display_changed = TRUE;
+                    if (run_time > LEFT2_DURATION_LEFT){
+                        motor_off();
+                        movement = 0;
+                        init_cmd_state++;  // Move to next state
+                        run_time = 0;
+                    }
+                    break;
+                }
+                case 1: {  // Second part - move forward
+                    new_forward();
+                    dispPrint("LEFT2 FWD", '1');
+                    display_changed = TRUE;
+                    if (run_time > LEFT2_DURATION_FWD){
+                        run_time_flag = 0;
+                        motor_off();
+                        movement = 0;
+                        // State machine transition
+                        if(init_cmd_state==0){
+                            init_cmd_state++;
+                            // Clear display
+                            strcpy(display_line[0], "          ");
+                            strcpy(display_line[1], "          ");
+                            strcpy(display_line[2], "          ");
+                            strcpy(display_line[3], "          ");
+                            motor_off();
+                            display_changed = TRUE;
+                            state = WAIT;
+                        }else{
+                            setTime = 'I';  // Transition to black line following
+                            run_time = 0;
+                        }
+                    }
+                    break;
+                }
+                default: break;
+            }
+            break;
+        }
+
+        case '8': {  // Right turn sequence 1 (RIGHT1)
+            switch(init_cmd_state){
+                case 0: {  // First part - turn right
+                    new_right();
+                    dispPrint("RIGHT1 RIGHT", '1');
+                    display_changed = TRUE;
+                    if (run_time > RIGHT1_DURATION_RIGHT){
+                        motor_off();
+                        movement = 0;
+                        init_cmd_state++;  // Move to next state
+                        run_time = 0;
+                    }
+                    break;
+                }
+                case 1: {  // Second part - move forward
+                    new_forward();
+                    dispPrint("RIGHT1 FWD", '1');
+                    display_changed = TRUE;
+                    if (run_time > RIGHT1_DURATION_FWD){
+                        run_time_flag = 0;
+                        motor_off();
+                        movement = 0;
+                        // State machine transition
+                        if(init_cmd_state==0){
+                            init_cmd_state++;
+                            // Clear display
+                            strcpy(display_line[0], "          ");
+                            strcpy(display_line[1], "          ");
+                            strcpy(display_line[2], "          ");
+                            strcpy(display_line[3], "          ");
+                            motor_off();
+                            display_changed = TRUE;
+                            state = WAIT;
+                        }else{
+                            setTime = 'I';  // Transition to black line following
+                            run_time = 0;
+                        }
+                    }
+                    break;
+                }
+                default: break;
+            }
+            break;
+        }
+
+        case '9': {  // Right turn sequence 2 (RIGHT2)
+            switch(init_cmd_state){
+                case 0: {  // First part - turn right
+                    new_right();
+                    dispPrint("RIGHT2 RIGHT", '1');
+                    display_changed = TRUE;
+                    if (run_time > RIGHT2_DURATION_RIGHT){
+                        motor_off();
+                        movement = 0;
+                        init_cmd_state++;  // Move to next state
+                        run_time = 0;
+                    }
+                    break;
+                }
+                case 1: {  // Second part - move forward
+                    new_forward();
+                    dispPrint("RIGHT2 FWD", '1');
+                    display_changed = TRUE;
+                    if (run_time > RIGHT2_DURATION_FWD){
+                        run_time_flag = 0;
+                        motor_off();
+                        movement = 0;
+                        // State machine transition
+                        if(init_cmd_state==0){
+                            init_cmd_state++;
+                            // Clear display
+                            strcpy(display_line[0], "          ");
+                            strcpy(display_line[1], "          ");
+                            strcpy(display_line[2], "          ");
+                            strcpy(display_line[3], "          ");
+                            motor_off();
+                            display_changed = TRUE;
+                            state = WAIT;
+                        }else{
+                            setTime = 'I';  // Transition to black line following
+                            run_time = 0;
+                        }
+                    }
+                    break;
+                }
+                default: break;
+            }
+            break;
+        }
+
+        case 'I': {  // Black line following mode
+            BlackLineOperations();
+            break;
+        }
+
+        default: break;
+    }
+}

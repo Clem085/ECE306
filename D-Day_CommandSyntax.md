@@ -58,18 +58,18 @@ Used to indicate the car has reached a specific pad.
 ```
 Modifier represents the pad number (0–9).
 
-#### `X` - INTERCEPT (Line Following Start)
+#### `I` - INTERCEPT (Line Following Start)
 Starts the black line intercept logic after an initial movement (based on modifier). 
 
 Each `setTime` triggers a different action in `initialMovementBL()`:
-| Modifier | Behavior                                        |
+| Modifier | Behavior                                         |
 |----------|--------------------------------------------------|
 | 0        | No movement before intercept begins              |
 | 1        | Small forward movement before intercept          |
 | 2        | Large forward movement before intercept          |
 | 3        | Small reverse movement before intercept          |
 | 4        | Large reverse movement before intercept          |
-| 5        | 180-degree spin **(SEE WARNING BELOW)**              |
+| 5        | 180-degree spin **(SEE WARNING BELOW)**          |
 | 6        | Small left + forward                             |
 | 7        | Large left + forward                             |
 | 8        | Small right + forward                            |
@@ -87,7 +87,7 @@ case INTERCEPT:
     break;
 ```
 
-#### `i` - IRCONF
+#### `C` - IRCONF
 Displays or calculates black line IR detection thresholds. Modifier selects configuration method:
 
 | Modifier | Function                                        |
@@ -158,9 +158,9 @@ case 'd':
 | BACK         | `B`       | Backward                           |
 | RIGHT        | `R`       | Turn right                         |
 | LEFT         | `L`       | Turn left                          |
-| INTERCEPT    | `X`       | Black line intercept               |
+| INTERCEPT    | `I`       | Black line intercept               |
 | ARRIVED      | `A`       | Display arrival pad                |
-| IRCONF       | `i`       | IR display/test config             |
+| IRCONF       | `C`       | IR display/test config             |
 | EXIT         | `e`       | Drive far away from track          |
 | SLOWRIGHT    | `s`       | ARCH pad maneuver (`modificaton#` is ignored)    |
 | DIRECTION    | `d`       | Debug custom motor path            |
@@ -171,8 +171,8 @@ case 'd':
 - Always start commands with `^`
 - You won’t see the car move with modifier `0` on most motion commands
 - Use `d` (DIRECTION) to manually verify directions and motor behavior. Only meant to be used for debugging, not D-Day
-- Avoid `X5` unless IR intercept spin direction is corrected
-- ARCH (`s`) and IRCONF (`i`) are timing/state based; their modifier is not critical or is ignored
+- Avoid `I5` unless IR intercept spin direction is corrected
+- ARCH (`s`) and IRCONF (`C`) are timing/state based; their modifier is not critical or is ignored
 
 ---
 

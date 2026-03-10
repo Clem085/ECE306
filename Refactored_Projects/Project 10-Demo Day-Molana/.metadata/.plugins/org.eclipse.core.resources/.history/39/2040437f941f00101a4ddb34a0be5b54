@@ -1,0 +1,52 @@
+/*
+ * wheels.h
+ *
+ * Created on: Jan, 2025
+ * Author: Molana Torabi
+ *
+ * Description: Header file for wheel control and movement constants.
+ * Defines constants for wheel timing, movement directions, and motor speeds.
+ */
+
+#define WHEELS_H_
+
+#define WHEEL_COUNT_TIME (10)
+#define RIGHT_COUNT_TIME (7)
+#define LEFT_COUNT_TIME (8)
+//#define TRAVEL_DISTANCE (2)
+#define WAITING2START (50)
+#define ONESEC (5)
+
+
+#define NONE ('N')
+
+
+#define RIGHT (1)
+#define LEFT (0)
+
+
+#define PAUSE (20) // originally 20
+#define FORWARDSPEED (13000)
+#define SPINSPEED (15000)
+#define TURNSPEED (13000)
+#define SPEED1 (10000)
+#define STRAIGHTMOVE (13000)
+
+#define RIGHTARCHFWD (30500) //26000
+#define LEFTARCHFWD (30500)  //20000
+
+
+#define SEMICIRRRT (32000)
+#define SEMICIRRLT (20000)
+#define SEMICIRCLEDIST (95)
+
+
+#define RSLOWCIRCLE (35000) // 35000
+#define LSLOWCIRCLE (35000) // 25000
+
+#define TWOMIN (2400)
+
+#define MAX_SPEED_RIGHT (29500) // was 49000
+#define MAX_SPEED_LEFT (30000) // was 50000
+
+

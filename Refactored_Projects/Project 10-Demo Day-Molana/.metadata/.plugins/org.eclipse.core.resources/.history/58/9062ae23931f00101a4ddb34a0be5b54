@@ -1,0 +1,285 @@
+#include  "msp430.h"
+#include  "functions.h"
+#include  "LCD.h"
+#include  "ports.h"
+#include  "macros.h"
+#include  "wheels.h"
+
+//------------------------------------------------------------------------------
+// Global Variables
+//------------------------------------------------------------------------------
+volatile char slow_input_down;
+extern char display_line[4][11];
+extern char *display[4];
+unsigned char display_mode;
+extern volatile unsigned char display_changed;
+extern volatile unsigned char update_display;
+extern volatile unsigned int update_display_count;
+extern volatile unsigned int Time_Sequence;
+extern volatile char one_time;
+extern unsigned int test_value;
+
+unsigned int Last_Time_Sequence;
+unsigned int cycle_time;
+unsigned int time_change;
+char chosen_direction;
+char change;
+unsigned int following = 0;
+extern unsigned int InitCommandState;                 // Initial command state
+extern unsigned int movement;                       // Movement control
+extern unsigned int RunTime;
+
+unsigned int state;
+unsigned int event;
+unsigned int delay_start;
+unsigned int right_motor_count;
+unsigned int left_motor_count;
+unsigned int segment_count;
+unsigned int cir_count;
+unsigned int tri_count;
+
+//------------------------------------------------------------------------------
+// Function Prototypes
+//------------------------------------------------------------------------------
+void Carlson_StateMachine(void);
+void Run_Straight(void);
+void Run_Circle(void);
+void Run_Figure_Eight(void);
+void Run_Triangle(void);
+
+void wait_case(void);
+void start_case(void);
+void run_case(void);
+void end_case(void);
+void run_case_circle_counterclkw(void);
+void run_case_circle_clkw(void);
+void run_case_triangle_turn(void);
+
+void Wheels_Stop(void);
+void Wheels_Forward(void);
+
+//------------------------------------------------------------------------------
+// Run_Straight - Straight movement FSM
+//------------------------------------------------------------------------------
+void Run_Straight(void) {
+  switch(state) {
+    case WAIT:
+      wait_case(); break;
+
+    case START:
+      start_case(); break;
+
+    case RUN:
+      run_case(); break;
+
+    case END:
+      end_case(); break;
+
+    default: break;
+  }
+}
+
+//------------------------------------------------------------------------------
+// end_case - Finalize the current motion sequence and reset state
+//------------------------------------------------------------------------------
+void end_case(void) {
+  Wheels_Stop();
+  state = WAIT;
+  event = NONE;
+}
+
+//------------------------------------------------------------------------------
+// BlackLineStateMachine - Black line following FSM controller
+//------------------------------------------------------------------------------
+void BlackLineStateMachine(void) {
+  following = 1; // Enable line-following logic
+
+  switch (state) {
+    case WAIT:
+      Off_Case();         // Ensure all motors are stopped
+      state = START;      // Begin blackline logic
+      break;
+
+    case START:
+      start_movement();   // Begin movement towards black line
+      break;
+
+    case DETECTED:
+      detect_movement();  // Line was detected, respond accordingly
+      break;
+
+    case SPIN:
+      spinning_movement(); // Search for black line (if lost)
+      break;
+
+    case TRACKWAIT:
+      track_wait();       // Brief wait before tracking
+      break;
+
+    case TRACK:
+      tracking_movement(); // Main blackline following behavior
+      break;
+
+    default: break;
+  }
+}
+
+
+//------------------------------------------------------------------------------
+// CasesForInterceptingBL - FSM for pre-blackline movement patterns
+void CasesForInterceptingBL(void) {
+  switch (setTime) {
+    case '0': // Do nothing
+      if (InitCommandState == 0) {
+        InitCommandState++;
+        clearDisplayAndWait();
+      } else {
+        setTime = 'I';
+      }
+      break;
+
+    case '1': // Forward short
+      new_forward();
+      dispPrint("FWD1: 5", '1');
+      display_changed = TRUE;
+      if (RunTime > FWD1_DURATION) {
+        handleMotionComplete();
+      }
+      break;
+
+    case '2': // Forward long
+      new_forward();
+      dispPrint("FWD2: 9", '1');
+      display_changed = TRUE;
+      if (RunTime > FWD2_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '3': // Backward short
+      new_backward();
+      dispPrint("BACK1: 5", '1');
+      display_changed = TRUE;
+      if (RunTime > BACK1_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '4': // Backward long
+      new_backward();
+      dispPrint("BACK2: 9", '1');
+      display_changed = TRUE;
+      if (RunTime > BACK2_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '5': // 180-degree turn
+      new_left();
+      dispPrint("180", '1');
+      display_changed = TRUE;
+      if (RunTime > S180_DURATION) {
+        movement = 0;
+        handleMotionComplete();
+      }
+      break;
+
+    case '6': // LEFT1
+      if (InitCommandState == 0) {
+        new_left();
+        dispPrint("LEFT1 LEFT", '1');
+        display_changed = TRUE;
+        if (RunTime > LEFT1_DURATION_LEFT) {
+          motor_off();
+          movement = 0;
+          InitCommandState++;
+          RunTime = 0;
+        }
+      } else if (InitCommandState == 1) {
+        new_forward();
+        dispPrint("LEFT1 FWD", '1');
+        display_changed = TRUE;
+        if (RunTime > LEFT1_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case '7': // LEFT2
+      if (InitCommandState == 0) {
+        new_left();
+        dispPrint("LEFT2 LEFT", '1');
+        display_changed = TRUE;
+        if (RunTime > LEFT2_DURATION_LEFT) {
+          motor_off();
+          movement = 0;
+          InitCommandState++;
+          RunTime = 0;
+        }
+      } else if (InitCommandState == 1) {
+        new_forward();
+        dispPrint("LEFT2 FWD", '1');
+        display_changed = TRUE;
+        if (RunTime > LEFT2_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case '8': // RIGHT1
+      if (InitCommandState == 0) {
+        new_right();
+        dispPrint("RIGHT1 RIGHT", '1');
+        display_changed = TRUE;
+        if (RunTime > RIGHT1_DURATION_RIGHT) {
+          motor_off();
+          movement = 0;
+          InitCommandState++;
+          RunTime = 0;
+        }
+      } else if (InitCommandState == 1) {
+        new_forward();
+        dispPrint("RIGHT1 FWD", '1');
+        display_changed = TRUE;
+        if (RunTime > RIGHT1_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case '9': // RIGHT2
+      if (InitCommandState == 0) {
+        new_right();
+        dispPrint("RIGHT2 RIGHT", '1');
+        display_changed = TRUE;
+        if (RunTime > RIGHT2_DURATION_RIGHT) {
+          motor_off();
+          movement = 0;
+          InitCommandState++;
+          RunTime = 0;
+        }
+      } else if (InitCommandState == 1) {
+        new_forward();
+        dispPrint("RIGHT2 FWD", '1');
+        display_changed = TRUE;
+        if (RunTime > RIGHT2_DURATION_FWD) {
+          movement = 0;
+          handleMotionComplete();
+        }
+      }
+      break;
+
+    case 'I': // Begin blackline FSM
+      BlackLineStateMachine();
+      break;
+
+    default:
+      break;
+  }
+}
